@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Farm&amp;City Metro Data Board</title>
+<meta name="description" content="A data board on the 100 largest U.S. metro regions. Pick a region and see maps and charts on traffic crashes and congestion, housing cost and neighborhood change, the cost of living in cities, road funding, walking to work, access to jobs, and the regional planning board.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,300;6..12,400;6..12,600;6..12,800;6..12,900&family=Zilla+Slab:wght@300;400;600;700&display=swap">
+<style>
+/* Farm&City portal style. One page, hash routes: #page-region. */
+:root{
+  /* the nine brand colors + ground, never altered */
+  --l-green:#00AB7A; --l-warmgray:#989189; --l-lteal:#88D1CC; --l-dkgreen:#006E43; --l-charcoal:#413E41;
+  --l-dkteal:#00696E; --l-yellow:#F5E003; --l-orange:#EFAC1F; --l-redorange:#E05531; --l-ground:#F1F3F4;
+  /* roles, light */
+  --bg:#F1F3F4; --panel:#FFFFFF; --ink:#413E41; --ink2:#5A565A; --muted:#6F6963; --line:#DEE1E2; --grid:#C9C6C1;
+  --strip:#7A746D; --strip-ink:#FFFFFF; --band:#E6F5EF; --soft:#EEF1F0;
+  --accent:#00AB7A; --accent-ink:#006E43; --deep:#006E43; --deep-2:#00573A; --on-deep:#FFFFFF; --on-deep-2:#BDE8D6;
+  --hero-em:#FFD9CB; --hero-strong:#A6F0D2;
+  --problem:#E05531; --problem-ink:#B8401F; --problem-soft:#FBE3DB; --good:#00AB7A; --good-ink:#006E43; --good-soft:#DDF3EA;
+  --second:#00696E; --second-soft:#D7EDEC;
+  --d1:#B9E3DF; --d2:#7FC9C3; --d3:#2E9A97; --d4:#00696E;
+  --u1:#00696E; --u2:#3FA7A3; --u3:#A4DBD7;
+  --a1:#00875F; --a2:#3DBB8C; --a3:#A9DEC6; --z0:#D5D3CF; --z1:#F6F1D6; --z2:#F3E37A; --z3:#EFC63A; --z4:#EFAC1F; --z5:#E8823A; --z6:#E05531; --z7:#B53D20; --z8:#7E2A16;
+  --water:#C6E8E5; --water-line:#6FBDB6; --street:#FFFFFF; --cell:#E9E7E3; --tip-bg:#413E41; --tip-fg:#FFFFFF;
+  --f-display:"Ernestine Pro","Zilla Slab","Roboto Slab",Rockwell,Georgia,serif;
+  --f-body:"Museo Sans","Nunito Sans",Mulish,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1E1C1F; --panel:#29272A; --ink:#F1F3F4; --ink2:#D9D6D2; --muted:#ADA79F; --line:#3A373B; --grid:#4F4B50;
+  --strip:#4A4642; --strip-ink:#F1F3F4; --band:#1F3A30; --soft:#333035;
+  --accent:#1FC48F; --accent-ink:#4BD8A6; --deep:#004A30; --deep-2:#003A26; --on-deep:#FFFFFF; --on-deep-2:#9ED9C2;
+  --problem:#F06A45; --problem-ink:#FF8A66; --problem-soft:#4A2A22; --good:#1FC48F; --good-ink:#4BD8A6; --good-soft:#1D3B30;
+  --second:#5CB8B9; --second-soft:#1F3C3E;
+  --d1:#CDEBE8; --d2:#8ED1CB; --d3:#45ABA7; --d4:#1F8E92;
+  --u1:#2F8E92; --u2:#5CB8B9; --u3:#A4DBD7;
+  --z0:#4A474B; --water:#1F3C3E; --water-line:#3F8A85; --street:#5A565B; --cell:#353236; --tip-bg:#F1F3F4; --tip-fg:#1E1C1F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1E1C1F; --panel:#29272A; --ink:#F1F3F4; --ink2:#D9D6D2; --muted:#ADA79F; --line:#3A373B; --grid:#4F4B50;
+  --strip:#4A4642; --strip-ink:#F1F3F4; --band:#1F3A30; --soft:#333035;
+  --accent:#1FC48F; --accent-ink:#4BD8A6; --deep:#004A30; --deep-2:#003A26; --on-deep:#FFFFFF; --on-deep-2:#9ED9C2;
+  --problem:#F06A45; --problem-ink:#FF8A66; --problem-soft:#4A2A22; --good:#1FC48F; --good-ink:#4BD8A6; --good-soft:#1D3B30;
+  --second:#5CB8B9; --second-soft:#1F3C3E;
+  --d1:#CDEBE8; --d2:#8ED1CB; --d3:#45ABA7; --d4:#1F8E92;
+  --u1:#2F8E92; --u2:#5CB8B9; --u3:#A4DBD7;
+  --z0:#4A474B; --water:#1F3C3E; --water-line:#3F8A85; --street:#5A565B; --cell:#353236; --tip-bg:#F1F3F4; --tip-fg:#1E1C1F; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--deep-2)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent-ink)} a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;text-wrap:balance;margin:0;line-height:1.12}
+p{margin:0}
+.caps{font:800 11.5px/1.3 var(--f-body);letter-spacing:.16em;text-transform:uppercase}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--deep-2);color:var(--on-deep)}
+.bar .wrap{display:flex;align-items:center;gap:14px;padding-block:9px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:var(--on-deep);text-decoration:none}
+.brand img{width:30px;height:30px;display:block}
+.brand b{font:400 20px/1 var(--f-display);letter-spacing:.005em}
+.brand span{font:600 13px/1 var(--f-body);color:var(--on-deep-2);padding-left:10px;border-left:1px solid rgba(255,255,255,.25)}
+.nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+.nav a{color:var(--on-deep-2);text-decoration:none;font:600 13px/1 var(--f-body);padding:8px 9px;border-radius:4px;white-space:nowrap}
+.nav a:hover{background:rgba(255,255,255,.08);color:var(--on-deep)}
+.nav a[aria-current="page"]{background:rgba(255,255,255,.16);color:var(--on-deep)}
+@media (max-width:900px){.nav{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;-webkit-overflow-scrolling:touch}.nav::-webkit-scrollbar{height:0}}
+
+/* hero */
+.hero{background:var(--deep);color:var(--on-deep);position:relative;overflow:hidden}
+.hero .wm{position:absolute;right:-90px;top:-40px;width:min(620px,70vw);opacity:.09;pointer-events:none}
+.hero .wrap{position:relative;padding-block:36px 36px}
+.hero .caps{color:var(--on-deep-2)}
+.hero .caps a{color:inherit;text-decoration:none}
+.hero .caps a:hover{text-decoration:underline}
+.pick{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:12px 0 4px}
+.pick h1{font-size:clamp(34px,5.4vw,58px);font-weight:600}
+.pick label{font:600 13px var(--f-body);color:var(--on-deep-2)}
+select{font:600 15px var(--f-body);color:var(--ink);background:var(--panel);border:0;border-radius:4px;padding:8px 10px;max-width:100%}
+/* set switch (bar) and comparison-group toggle (hero) */
+.setsw{display:inline-flex;border:1px solid rgba(255,255,255,.35);border-radius:4px;overflow:hidden}
+.setsw button{font:700 12.5px var(--f-body);color:var(--on-deep-2);background:transparent;border:0;padding:7px 11px;cursor:pointer;letter-spacing:.02em;white-space:nowrap}
+.setsw button+button{border-left:1px solid rgba(255,255,255,.35)}
+.setsw button[aria-pressed="true"]{background:var(--on-deep);color:var(--deep-2)}
+.seg.grp{margin:0;align-self:center;border-color:rgba(255,255,255,.35)}
+.seg.grp button{background:transparent;color:var(--on-deep-2);border-right-color:rgba(255,255,255,.35);font-size:12.5px;padding:7px 10px}
+.seg.grp button[aria-pressed="true"]{background:var(--on-deep);color:var(--deep-2)}
+/* region combobox */
+.combo{position:relative;min-width:260px;max-width:100%}
+.combo input{font:600 15px var(--f-body);color:var(--ink);background:var(--panel);border:0;border-radius:4px;padding:8px 34px 8px 10px;width:100%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23413E41' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+.combo ul{position:absolute;z-index:8;left:0;right:0;top:calc(100% + 4px);max-height:min(60vh,420px);overflow-y:auto;margin:0;padding:6px 0;list-style:none;background:var(--panel);color:var(--ink);border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:left}
+.combo li{font:600 14.5px var(--f-body);padding:6px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.combo li .sub{font-weight:400;font-size:12.5px;color:var(--muted)}
+.combo li.grp{font:800 10.5px/1.3 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:10px 12px 4px;cursor:default}
+.combo li.active,.combo li[role=option]:hover{background:var(--band)}
+.combo li[aria-selected="true"]{color:var(--accent-ink)}
+select.native{display:none}
+@media (max-width:640px){.combo{display:none}select.native{display:inline-block}}
+/* front-page set panel */
+.sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid var(--line);margin-top:14px}
+.setcard{padding:18px 20px 18px 0;text-decoration:none;color:inherit;min-width:0;cursor:pointer;background:none;border:0;text-align:left;font:inherit}
+.setcard+.setcard{border-left:1px solid var(--line);padding-left:20px}
+.setcard h3{font-size:22px;margin-bottom:6px}
+.setcard p{color:var(--ink2);font-size:14.5px}
+.setcard[aria-current="true"] h3{color:var(--accent-ink)}
+.setcard .open{margin-top:10px}
+@media (max-width:640px){.sets{grid-template-columns:1fr}.setcard+.setcard{border-left:0;padding-left:0;border-top:1px solid var(--line)}}
+/* pinned row above long comparison charts */
+.chart .pin{font:800 10.5px/1.3 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.sentence{font:400 clamp(20px,2.3vw,26px)/1.38 var(--f-display);max-width:48ch;margin:14px 0 0;text-wrap:pretty}
+.sentence em{font-style:normal;font-weight:700;color:var(--hero-em)}
+.sentence strong{font-weight:700;color:var(--hero-strong)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:28px;border-top:1px solid rgba(255,255,255,.22)}
+.kpis.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpi{padding:16px 18px 4px 0;min-width:0}
+.kpi + .kpi{padding-left:18px;border-left:1px solid rgba(255,255,255,.22)}
+.kpi .v{font:700 clamp(30px,4vw,44px)/1 var(--f-display);font-variant-numeric:tabular-nums}
+.kpi .v.text{font-size:clamp(20px,2.4vw,26px);line-height:1.15}
+.kpi .l{font:800 11px/1.3 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--on-deep-2);margin-bottom:8px}
+.kpi .s{font-size:14px;color:var(--on-deep-2);margin-top:8px}
+@media (max-width:640px){.kpis,.kpis.c2{grid-template-columns:1fr}.kpi + .kpi{padding-left:0;border-left:0;border-top:1px solid rgba(255,255,255,.22)}}
+
+/* panels */
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;padding-block:30px 40px}
+.panel{background:var(--panel);display:flex;flex-direction:column;min-width:0}
+.panel .body{padding:24px 26px 22px;min-width:0;overflow-wrap:anywhere}
+.panel .kick{color:var(--accent-ink);margin-bottom:6px}
+.panel h2{font-size:clamp(23px,2.8vw,30px);color:var(--ink)}
+.panel .lede{color:var(--ink2);max-width:68ch;margin:10px 0 0;overflow-wrap:anywhere}
+.panel .lede.small{font-size:14.5px;color:var(--muted)}
+.strip{background:none;color:var(--muted);padding:0 26px 18px;font:400 12.5px/1.5 var(--f-body);overflow-wrap:anywhere}
+.strip a{color:inherit;overflow-wrap:anywhere}
+@media (max-width:560px){.panel .body{padding:18px 16px}.strip{padding:0 16px 14px}}
+.grid2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:26px;margin-top:16px}
+.grid2.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:16px}
+@media (max-width:860px){.grid2,.grid2.even,.grid3{grid-template-columns:1fr}}
+.sub h3{font-family:var(--f-body);font-weight:800;font-size:15.5px;margin-bottom:4px;color:var(--ink)}
+.sub p{color:var(--ink2);font-size:14.5px;margin:4px 0 8px}
+.sub .note{color:var(--muted);font-size:13.5px;margin:0 0 8px;line-height:1.45}
+.body p.text{color:var(--ink2);font-size:15px;max-width:70ch;margin-top:10px}
+.body p.text b{color:var(--ink)}
+.pad{margin-top:16px}
+
+/* front-page story panels */
+.stories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.stories .panel{text-decoration:none;color:inherit}
+.stories .panel:hover h2{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--accent)}
+.stories .panel h2{font-size:clamp(21px,2.4vw,26px)}
+.stories .lede{font-size:15.5px}
+.stories .lede b{color:var(--ink);font-family:var(--f-display);font-size:17px}
+.open{display:inline-block;margin-top:14px;font:800 11.5px/1.3 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink)}
+@media (max-width:860px){.stories{grid-template-columns:1fr}}
+.stories .tiles.c4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stories .tiles.c4 .tile:nth-child(odd){padding-left:0;border-left:0}
+.stories .tiles.c4 .tile:nth-child(n+3){border-top:1px solid var(--line)}
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+.path{padding:18px 20px 18px 0;text-decoration:none;color:inherit;min-width:0}
+.path + .path{border-left:1px solid var(--line);padding-left:20px}
+.path h3{font-size:22px;margin-bottom:6px}
+.path p{color:var(--ink2);font-size:14.5px}
+.path .open{margin-top:10px}
+.path:hover h3{color:var(--accent-ink)}
+@media (max-width:760px){.paths{grid-template-columns:1fr}.path + .path{border-left:0;padding-left:0;border-top:1px solid var(--line)}}
+
+/* tiles (big numbers inside panels) */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line);margin-top:14px}
+.tiles.c2{grid-template-columns:repeat(2,minmax(0,1fr))} .tiles.c4{grid-template-columns:repeat(4,minmax(0,1fr))} .tiles.c1{grid-template-columns:minmax(0,1fr)}
+.tile{padding:14px 16px 6px 0;min-width:0}
+.tile + .tile{padding-left:16px;border-left:1px solid var(--line)}
+.tile .l{font:800 10.5px/1.3 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.tile .v{font:700 clamp(22px,2.3vw,30px)/1 var(--f-display);font-variant-numeric:tabular-nums;color:var(--ink);overflow-wrap:anywhere}
+.tile .v.text{font-size:19px;line-height:1.15}
+.tile .s{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.35}
+.tile.problem .v{color:var(--problem-ink)} .tile.good .v{color:var(--good-ink)} .tile.second .v{color:var(--second)}
+@media (max-width:640px){.tiles,.tiles.c4,.tiles.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.tile:nth-child(odd){padding-left:0;border-left:0}.tile:nth-child(n+3){border-top:1px solid var(--line)}}
+@media (max-width:380px){.tiles,.tiles.c4,.tiles.c2{grid-template-columns:minmax(0,1fr)}.tile{padding-left:0;border-left:0}.tile + .tile{border-top:1px solid var(--line)}}
+
+/* facts and tables */
+.facts{display:grid;gap:9px}
+.fact{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:7px}
+.fact span:first-child{color:var(--muted);font-size:14px}
+.fact b{font:700 17px var(--f-display);font-variant-numeric:tabular-nums}
+.fact.hi b{font-size:22px}
+.compare{width:100%;border-collapse:collapse;font-size:14.5px}
+.compare th{text-align:right;font:800 10.5px/1.3 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--line)}
+.compare th:first-child,.compare td:first-child{text-align:left}
+.compare td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.compare td:first-child{color:var(--ink2)}
+.compare tr.us td{color:var(--muted)}
+.compare tr.sum td{font-weight:700}
+.up{color:var(--problem-ink)} .down{color:var(--good-ink)} .flat{color:var(--muted)}
+.warn{font-size:13.5px;color:var(--problem-ink);margin-top:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+.sq{width:11px;height:11px;display:inline-block}
+.ring{width:11px;height:11px;border-radius:50%;display:inline-block;border:2px solid var(--muted)}
+.dash{width:16px;border-top:2px dashed var(--muted);display:inline-block}
+.seg{display:inline-flex;border:1px solid var(--grid);border-radius:4px;overflow:hidden;margin:12px 10px 0 0}
+.seg button{font:700 13px var(--f-body);color:var(--ink);background:var(--panel);border:0;border-right:1px solid var(--grid);padding:7px 11px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--deep);color:var(--on-deep)}
+
+/* charts */
+.chart{position:relative;margin-top:12px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text,svg text{font-family:var(--f-body);fill:var(--muted);font-size:12px}
+svg .val{fill:var(--ink);font-weight:800}
+svg .hlab{fill:var(--ink);font-weight:800}
+.chart .row{cursor:pointer}
+.chart .row:hover rect.hit{fill:var(--soft)}
+.tip{position:absolute;z-index:4;pointer-events:none;background:var(--tip-bg);color:var(--tip-fg);font-size:13px;line-height:1.45;padding:8px 10px;border-radius:4px;transform:translate(12px,-50%);max-width:260px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+.small-chart{margin-top:10px}
+.small-chart svg{display:block;width:100%;height:auto;overflow:visible}
+
+/* map */
+.mapbox{position:relative;background:var(--cell);min-height:260px;touch-action:none}
+.mapbox svg{display:block;width:100%;height:auto;max-height:620px;cursor:grab}
+.mapbox svg.drag{cursor:grabbing}
+.mapbox .lbl text{font-family:var(--f-body);font-weight:800;letter-spacing:.12em;text-transform:uppercase;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-linejoin:round}
+.mapbox .lbl text.wl{font-weight:600;letter-spacing:0;text-transform:none;font-style:italic;fill:var(--water-line);stroke-width:0}
+.mapbox .nt:hover{stroke:var(--ink);stroke-width:1.6}
+.mapbox .tip{transform:translate(-50%,-115%);white-space:nowrap;max-width:none}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px}
+.zoom button{width:32px;height:32px;border:0;border-radius:4px;background:var(--panel);color:var(--ink);font:700 17px/1 var(--f-body);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.empty{padding:40px;color:var(--muted)}
+.maphint{font-size:13px;color:var(--muted);margin-top:8px}
+.ramp{display:flex;margin-top:14px;max-width:460px}
+.ramp div{flex:1;height:12px}
+.ramp-l{display:flex;max-width:460px;font-size:10.5px;padding-top:3px;color:var(--muted)}
+.ramp-l span{flex:1;text-align:center;white-space:nowrap}
+.tiers{display:grid;gap:12px;margin-top:14px}
+.tier .t{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.tier .t b{font-variant-numeric:tabular-nums;font-family:var(--f-display);font-size:17px}
+.tier .track{position:relative;height:12px;background:var(--cell);margin-top:5px}
+.tier .fill{position:absolute;inset:0 auto 0 0}
+.tier .us{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+
+/* figures (static maps) */
+.fig{margin:0;min-width:0}
+.fig img{display:block;width:100%;height:auto;max-width:100%;background:#fff}
+.fig figcaption{font-size:13.5px;color:var(--muted);margin-top:8px;line-height:1.45}
+.fig figcaption b{color:var(--ink)}
+
+/* use this argument */
+.use{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:14px}
+.use h3{font-family:var(--f-body);font-weight:800;font-size:15.5px;margin-bottom:6px}
+.use p,.use li{font-size:15px;color:var(--ink2);line-height:1.5}
+.use ul{margin:4px 0 0;padding-left:18px}
+.use li{margin-top:5px}
+.use .say{font:400 17.5px/1.35 var(--f-display);color:var(--ink);margin-top:8px;text-wrap:pretty}
+.use .pend{color:var(--muted);font-size:13.5px;margin-top:8px}
+@media (max-width:860px){.use{grid-template-columns:1fr}}
+
+/* tell the story */
+.lines{display:grid;gap:0;border-top:1px solid var(--line)}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;padding:18px 0;border-bottom:1px solid var(--line)}
+.line .say{font:400 clamp(19px,2.2vw,24px)/1.35 var(--f-display);color:var(--ink);text-wrap:pretty}
+.line .say em{font-style:normal;font-weight:700;color:var(--problem-ink)}
+.line .say strong{font-weight:700;color:var(--good-ink)}
+.line .ctx{color:var(--muted);font-size:14px;margin-top:6px}
+.line .open{margin-top:8px}
+@media (max-width:640px){.line{grid-template-columns:1fr}}
+
+/* places to intervene */
+.dl{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr);gap:8px 14px;font-size:14.5px;margin-top:10px}
+.dl dt{color:var(--muted)}
+.dl dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+@media (max-width:560px){.dl{grid-template-columns:1fr}.dl dt{margin-top:6px}}
+details{border-top:1px solid var(--line)}
+details summary{cursor:pointer;font:800 15.5px var(--f-body);padding:14px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;color:var(--ink)}
+details summary::after{content:"+";font-size:20px;color:var(--muted)}
+details[open] summary::after{content:"–"}
+details summary::-webkit-details-marker{display:none}
+.roster{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:14px}
+.roster th{text-align:left;font:800 10.5px/1.3 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:5px 8px 5px 0;border-bottom:1px solid var(--line)}
+.roster td{padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--soft);color:var(--ink2);white-space:nowrap}
+.pill.v{background:var(--good-soft);color:var(--good-ink)}
+.notes{margin:6px 0 0;padding-left:18px}
+.notes li{margin-top:8px;font-size:15px;color:var(--ink2);overflow-wrap:anywhere}
+.notes b{color:var(--ink)}
+.venues{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
+.venue{border-top:3px solid var(--line);padding:10px 0 0;font-size:14.5px;color:var(--ink2)}
+.venue b{display:block;color:var(--ink);font-family:var(--f-display);font-size:17px;margin-bottom:2px}
+
+/* methods */
+.prose{max-width:72ch;font-size:16px;color:var(--ink2)}
+.prose h3{font-family:var(--f-display);font-size:21px;color:var(--ink);margin-top:22px}
+.prose p{margin-top:10px;line-height:1.6}
+.prose b{color:var(--ink)}
+
+footer{background:var(--panel);border-top:6px solid var(--accent)}
+footer .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;padding-block:30px 36px;align-items:start}
+footer .lg{background:var(--l-ground);padding:14px 16px}
+footer .lg img{height:74px;width:auto;display:block}
+footer p{margin:0 0 8px;color:var(--ink2);font-size:14.5px;max-width:70ch}
+footer .src{font-size:13px;color:var(--muted)}
+@media (max-width:640px){footer .wrap{grid-template-columns:1fr}}
+.loading{color:var(--muted);padding:40px 0}
+@media (prefers-reduced-motion:no-preference){.hero .wm{animation:drift 1.4s ease-out both}@keyframes drift{from{transform:translateX(30px);opacity:.09}to{transform:none}}}
+
+.htrow{margin-top:16px}.htrow .t{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:5px}
+.htbar{display:flex;height:16px;border-radius:2px;overflow:hidden;background:var(--cell)}.htbar div{height:100%}
+
+/* region picker in the sticky bar */
+.barpick{display:flex;align-items:center}
+.barpick .combo{min-width:200px;width:230px}
+.barpick .combo input{font-size:14px;padding:6px 32px 6px 10px}
+.barpick select.native{font:600 14px var(--f-body);padding:6px 8px;border-radius:4px;border:0;max-width:200px}
+@media (max-width:1180px){.barpick .combo{width:190px;min-width:170px}.nav a{padding:8px 7px}}
+/* with the picker in the bar the page links take their own row, left-aligned under the brand */
+.bar .wrap{row-gap:4px}
+.nav{margin-left:-9px;width:100%}
+@media (max-width:900px){.nav{margin-left:0}}
+
+.herotop{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap}
+.grpwrap{display:flex;align-items:center;gap:10px}
+.grpwrap .caps{font-size:10.5px}
+.pick h1.eq{white-space:pre-line;text-wrap:wrap;font-size:clamp(21px,3.5vw,40px);line-height:1.2}
+.pick h1.long{font-size:clamp(27px,3.7vw,42px);max-width:24ch;line-height:1.1}
+.sentence{max-width:56ch}
+.kpis-h{margin-top:26px;color:var(--on-deep-2)}
+.kpis-h + .kpis{margin-top:10px}
+.invite{border-left:6px solid var(--accent);padding:6px 0 6px 20px;margin:4px 0}
+.invite p{font:400 clamp(21px,2.5vw,28px)/1.3 var(--f-display);color:var(--ink);max-width:40ch;text-wrap:balance}
+.invite.lines p{max-width:none;text-wrap:wrap;font-size:clamp(19px,2.15vw,26px)}
+@media(max-width:900px){.invite.lines br{display:none}.invite.lines p{max-width:40ch;text-wrap:balance}}
+.invite span{display:block;color:var(--muted);font-size:14.5px;margin-top:6px;max-width:70ch}
+.mlink{font-size:14.5px;margin:0}
+.prose h3{scroll-margin-top:140px}
+.glimpses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.glimpse{background:var(--panel);padding:18px 18px 16px;text-decoration:none;color:inherit;display:flex;flex-direction:column;min-width:0;border-top:5px solid var(--accent);transition:transform .12s ease}
+.glimpse:hover{transform:translateY(-3px)}
+.glimpse:hover .caps{color:var(--accent-ink)}
+.glimpse .caps{color:var(--ink2)}
+.glimpse .pic{margin:14px 0 8px;min-height:74px;display:flex;flex-direction:column;justify-content:center}
+.glimpse .pic svg{display:block;width:100%;height:auto;overflow:visible}
+.glimpse p{font-size:14.5px;color:var(--ink2);line-height:1.4}
+.glimpse .open{margin-top:auto;padding-top:12px}
+.bign{font:700 clamp(34px,4vw,46px)/1 var(--f-display);font-variant-numeric:tabular-nums;color:var(--ink)}
+.bign i{font:400 18px var(--f-body);color:var(--muted);font-style:normal}
+.seatn{font:700 20px/1 var(--f-display);margin-top:8px}
+@media (max-width:980px){.glimpses{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.glimpses{grid-template-columns:1fr}}
+.ctl{display:flex;flex-wrap:wrap;gap:0 6px;margin-top:6px}
+.pick-box{margin-top:14px}
+.pick-box:empty{display:none}
+.pick-box h3{margin-top:4px}
+.mapbox .nt.sel{stroke:var(--ink);stroke-width:2.4}
+.zd,.sd{cursor:pointer}
+.sub p a{color:var(--accent-ink)}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:18px}
+.col3{border-top:6px solid var(--line);padding-top:12px;min-width:0}
+.col3 h3{font-size:22px}
+.col3 .def{font-size:12.5px;color:var(--muted);margin:2px 0 6px}
+.col3 .stat{border-top:1px solid var(--line);padding:9px 0 8px}
+.col3 .stat b{display:block;font:700 clamp(24px,2.6vw,32px)/1 var(--f-display);font-variant-numeric:tabular-nums}
+.col3 .stat span{font-size:13.5px;color:var(--muted)}
+.col3 .stat.top b{color:var(--accent-ink)}
+@media (max-width:700px){.cols3{grid-template-columns:1fr}}
+.qa{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.qa h3{font-size:22px}
+.qa p{color:var(--ink2);max-width:72ch;margin-top:8px}
+.places{width:100%;border-collapse:collapse;font-size:13.5px}
+.places th{text-align:right;font:800 10px/1.3 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:4px 5px;border-bottom:1px solid var(--line)}
+.places th:first-child,.places td:first-child{text-align:left}
+.places td{text-align:right;padding:6px 5px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.places tr{cursor:pointer}
+.places tr:hover td,.places tr.on td{background:var(--band)}
+.places .k{display:inline-block;width:9px;height:9px;margin-right:6px}
+.scrolly{max-height:330px;overflow-y:auto}
+.tleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink2);margin-top:12px}
+.tleg .h{flex:0 0 100%;color:var(--muted);margin-top:4px}
+.tleg span{white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+.tleg .sq{width:13px;height:13px;outline:1px solid var(--grid)}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:16px}
+.part{border-top:4px solid var(--line);padding:9px 0 0;font-size:14px;color:var(--ink2)}
+.part b{display:block;color:var(--ink);font-family:var(--f-display);font-size:17px;margin-bottom:2px}
+.part.here{border-top-color:var(--accent);background:var(--band);padding:9px 10px 10px}
+.seatmap{display:flex;flex-wrap:wrap;gap:3px;margin-top:10px}
+.seatmap i{display:block;width:16px;height:16px}
+.seatmap i.nv{opacity:.35}
+.bigdate{font:700 clamp(20px,2.3vw,26px)/1.2 var(--f-display);color:var(--ink);margin-top:4px}
+.howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:16px}
+.howto .sub{border-top:4px solid var(--accent);padding-top:10px}
+.howto .sub p{font-size:14.5px;overflow-wrap:anywhere}
+@media (max-width:860px){.howto{grid-template-columns:1fr}}
+.statebig{display:flex;gap:26px;flex-wrap:wrap;margin-top:14px}
+.statebig > div{border-top:6px solid var(--u1);padding-top:10px;min-width:200px}
+.statebig b{font:700 clamp(40px,5vw,60px)/1 var(--f-display);display:block}
+.statebig span{color:var(--muted);font-size:14px}
+
+.compare td,.compare th{overflow-wrap:normal;white-space:nowrap}
+.compare td:first-child,.compare th:first-child{white-space:normal}
+.pick-box .compare td:last-child{white-space:normal}
+.scrolly{overflow-x:auto}
+.roster td{overflow-wrap:anywhere}
+.grid2>*,.grid3>*{min-width:0}
+.mapbox{overflow:hidden}
+.places th,.places td{overflow-wrap:normal}
+@media (max-width:560px){.compare td,.compare th{white-space:normal}.places{font-size:12px}.places th{letter-spacing:0;font-size:9.5px}}
+@media (max-width:560px){.compare th{letter-spacing:.03em;font-size:9.5px;padding:4px 3px}.compare td{padding:7px 3px}.sub{overflow-x:auto}}
+
+/* U.S. map landing page */
+.usgrid{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(0,1fr);gap:26px;margin-top:14px;align-items:start}
+@media (max-width:900px){.usgrid{grid-template-columns:1fr}}
+.usmap{position:relative}
+.usmap svg{display:block;width:100%;height:auto}
+.usmap .um{cursor:pointer}
+.usmap .uring{pointer-events:none;stroke:var(--ink);stroke-width:1.4}
+.usmap .uring.sel{stroke-width:2.6}
+#us-legend .ramp{max-width:520px}
+#us-legend .ramp-l{max-width:520px}
+.usmap .ul text{fill:var(--ink2);font-family:var(--f-body);font-weight:600;paint-order:stroke;stroke:var(--panel);stroke-width:3px}
+.usbtn{gap:6px}
+.usbtn button{font:700 13px var(--f-body);color:var(--ink);background:var(--panel);border:1px solid var(--grid);border-radius:4px;padding:7px 11px;cursor:pointer;margin-top:8px}
+.usbtn button[aria-pressed="true"]{background:var(--deep);color:var(--on-deep);border-color:var(--deep)}
+.usname{font:700 24px/1.15 var(--f-display)}
+.usgo{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+#us-side .fact span{max-width:62%}
+.glimpses.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:980px){.glimpses.c3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.glimpses.c3{grid-template-columns:1fr}}
+.usone{margin-top:14px;max-width:880px;margin-left:auto;margin-right:auto}
+
+.nav .ls{display:none}
+@media (max-width:900px){.nav{overflow-x:visible;flex-wrap:wrap;gap:2px 2px;padding-bottom:0}}
+@media (max-width:600px){.nav .lf{display:none}.nav .ls{display:inline}.nav{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:2px 0}.nav a{padding:8px 6px;text-align:center}}
+@media (max-width:350px){.nav a{font-size:11.5px;padding:8px 3px}}
+.dl dd p{margin:0 0 8px}.dl dd p.why{color:var(--ink2)}
+
+.quote{border-left:6px solid var(--accent);padding:4px 0 4px 20px;margin:4px 0}
+.quote p{font:400 clamp(18px,1.9vw,22px)/1.45 var(--f-display);color:var(--ink);max-width:62ch}
+.fut{width:100%;border-collapse:separate;border-spacing:6px;table-layout:fixed;margin:14px -6px 0}
+.fut th{text-align:left;font:700 14px/1.25 var(--f-body);color:var(--ink2);padding:2px 4px;vertical-align:bottom}
+.fut th.g{font:700 19px/1.2 var(--f-display);color:var(--ink);padding-top:12px}
+.fut td{border-radius:4px;padding:14px 12px;vertical-align:top;font-size:14px;line-height:1.3}
+.fut td b{display:block;font:700 clamp(24px,3.6vw,40px)/1 var(--f-display);font-variant-numeric:tabular-nums;margin-bottom:8px}
+.fut td span{display:block;margin-top:4px}
+@media (max-width:560px){.fut{border-spacing:4px;margin:12px 0 0}.fut th{font-size:12px;padding:2px 1px}.fut td{padding:10px 7px;font-size:12.5px}}
+
+/* six story tabs in their own row; Map, Act and Methods as outlined buttons */
+:root{--navy:#1B2549}
+.tools{display:flex;gap:6px;margin-left:auto}
+.tools a{color:var(--on-deep);text-decoration:none;font:700 12.5px/1 var(--f-body);padding:6px 11px;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;white-space:nowrap}
+.tools a:hover{background:rgba(255,255,255,.12)}
+.tools a[aria-current="page"]{background:var(--on-deep);color:var(--deep-2);border-color:var(--on-deep)}
+.tools .ls{display:none}
+.nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin-left:0;width:100%;overflow:visible;padding-bottom:0}
+.nav a{white-space:normal;text-align:center;line-height:1.15;padding:6px 6px;text-wrap:balance;display:flex;align-items:center;justify-content:center}
+@media (max-width:900px){.nav{display:grid;gap:2px}.nav .lf,.tools .lf{display:none}.nav .ls,.tools .ls{display:inline}.nav a{padding:8px 4px}}
+@media (max-width:600px){.nav{grid-template-columns:repeat(6,minmax(0,1fr));justify-content:normal;gap:2px 0}.nav a{padding:8px 2px;font-size:12.5px}.tools{margin-left:0;width:100%}.tools a{flex:1;text-align:center}}
+@media (max-width:350px){.nav a{font-size:11px;padding:8px 1px}}
+@media (prefers-color-scheme:dark){:root{--navy:#8E9BD0}}
+#nt-lede.two b:nth-of-type(1){color:var(--problem-ink)}#nt-lede.two b:nth-of-type(2){color:var(--good-ink)}
+</style></head><body>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#map-raleigh" data-page="map" aria-label="Farm&amp;City Metro Data Board, home page">
+      <img src="img/mark-circle.svg" alt="">
+      <b>Farm&amp;City</b><span>Metro Data Board</span>
+    </a>
+    <div class="barpick"><div class="combo"><input id="metro-in" aria-label="Pick a region" type="text" role="combobox" aria-expanded="false" aria-controls="metro-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Type a metro or state"><ul id="metro-list" role="listbox" aria-label="Regions" hidden></ul></div><select id="metro" class="native" aria-label="Region"></select></div>
+    <nav class="tools" id="tools" aria-label="Places to intervene and methods"></nav>
+    <nav class="nav" id="nav" aria-label="The six stories"></nav>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <img class="wm" src="img/mark-line.svg" alt="">
+  <div class="wrap">
+    <div class="herotop">
+      <div class="caps" id="eyebrow">Farm&amp;City Metro Data Board</div>
+    </div>
+    <div class="pick"><h1 id="title">&nbsp;</h1></div>
+    <p class="sentence" id="sentence">Loading the region…</p>
+    <div class="caps kpis-h" id="kpis-h" hidden></div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</section>
+
+<main><div class="wrap" id="page"><p class="loading">Loading the board…</p></div></main>
+
+<footer>
+  <div class="wrap">
+    <div class="lg"><img src="img/logo-h.svg" alt="Farm&amp;City"></div>
+    <div>
+      <p id="foot-line"></p>
+      <p class="src"><a href="#methods-raleigh" data-page="methods">Methods and sources</a></p>
+    </div>
+  </div>
+</footer>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NA='n/a';
+const fmt=n=>n==null||isNaN(n)?NA:Math.round(n).toLocaleString('en-US');
+const fmt1=n=>n==null||isNaN(n)?NA:n.toFixed(1);
+const money=n=>(n<0?'−$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
+const signMoney=n=>(n<0?'−$':'+$')+Math.abs(Math.round(n)).toLocaleString('en-US');
+const signNum=(n,d=1)=>{const a=Math.abs(n).toFixed(d);return (+a===0?'':n<0?'−':'+')+a;};
+const pct=(n,d=1)=>n==null||isNaN(n)?NA:n.toFixed(d)+'%';
+const bil=n=>'$'+n.toFixed(1)+'B';
+const billion=n=>'$'+(n>=10?n.toFixed(0):n.toFixed(1))+' billion';
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const med=a=>{const s=[...a].filter(x=>x!=null).sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;};
+const pl=(n,one,many)=>n===1?one:(many||one+'s');
+const big=n=>n==null?NA:n>=1e6?(n/1e6).toFixed(n>=1e7?1:2).replace(/\.?0+$/,'')+' million':fmt(n);
+const TIERS=[['urban','Urban','--d4'],['suburban','Suburban','--d3'],['rural','Rural','--d1']];
+const T4=[['rural','Rural','under 100 people per sq mi','--d1'],['exurban','Exurban','100 to 1,000','--d2'],['suburban','Suburban','1,000 to 3,800','--d3'],['urban','Urban','3,800 and up','--d4']];
+/* ---------- words: every line below comes from words.json, or from the board's WordPress page where it has its own version ---------- */
+let WORDS={};
+const FILLS={
+  'region':()=>esc(RG(M())),'region name':()=>esc(M().region),'city':()=>esc(M().short),'cost per death':()=>CRFT(),
+  'crash times':()=>{const d=M();return (d.deaths.cost24/(d.cong.cost/1000)).toFixed(1);},'congestion times':()=>{const d=M();return (d.cong.cost/1000/d.deaths.cost24).toFixed(1);},
+  'crash rank':()=>allM().slice().sort((a,b)=>b.deaths.r24-a.deaths.r24).findIndex(m=>m.slug===M().slug)+1,
+  'density change':()=>Math.abs(M().dbl.b).toFixed(1),'density change, all regions':()=>Math.abs(POOL().dbl.b).toFixed(1),
+  'walk share 2024':()=>pct(M().walk.c24),'walk share 2014':()=>pct(M().walk.c14),'up or down from':()=>{const w=M().walk;return w.c24>w.c14+0.05?'up from':w.c24<w.c14-0.05?'down from':'about the same as';},
+  'people killed, 100 metros':()=>fmt(ALL100().reduce((a,v)=>a+v.deaths.d24,0)),
+  'housing share ten years earlier':()=>Math.round(med(ALL100().map(v=>v.burden?v.burden.a.s14:null)))+'%',
+  'urban share of poverty':()=>{const A=ALL100();return Math.round(100*A.reduce((a,v)=>a+(v.pov?v.pov.urban.n:0),0)/A.reduce((a,v)=>a+(v.pov?v.pov.total:0),0))+'%';},
+  'fee share 2000':()=>Math.round(APP.data.uf['United States (50 states)'].c2[0])+'%','U.S. walk share 2014':()=>pct(NAT().c14),
+  'scored regions':()=>ALL100().filter(v=>v.acc&&v.acc.has).length,
+  'regions falling':()=>dblKinds().falls||0,'regions unclear':()=>dblKinds().flat||0,'regions rising':()=>dblKinds().rises||0,
+  'slope, all regions':()=>signNum(((APP.data.pools.us100||{}).dbl||{}).b,1),
+  'total crash cost':()=>'$'+(NAT().crash.total_b/1000).toFixed(3)+' trillion',
+  'cost of a death':()=>money(NAT().crash.cost_per_level_m.killed*1e6),'cost of a serious injury':()=>money(NAT().crash.cost_per_level_m.serious*1e6),'cost of a minor injury':()=>money(NAT().crash.cost_per_level_m.minor*1e6),
+  'cost of a possible injury':()=>money(NAT().crash.cost_per_level_m.possible*1e6),'cost of a vehicle, no injury':()=>money(NAT().crash.cost_per_level_m.no_injury_vehicle*1e6),
+  'U.S. killed':()=>fmt(NAT().crash.national_counts.killed),'U.S. seriously injured':()=>fmt(NAT().crash.national_counts.serious),'U.S. minor injuries':()=>fmt(NAT().crash.national_counts.minor),
+  'U.S. possible injuries':()=>fmt(NAT().crash.national_counts.possible),'U.S. vehicles, no injury':()=>fmt(NAT().crash.national_counts.no_injury_vehicle)
+};
+const dblKinds=()=>ALL100().reduce((a,v)=>{const q=(v.dbl||{}).kind;if(q)a[q]=(a[q]||0)+1;return a;},{});
+/* W: a line as safe HTML, with its {blanks} filled in. WT: the same line as plain text. */
+const W=(k,x)=>String(WORDS[k]??'').replace(/\{([^{}]+)\}/g,(m,n)=>x&&n in x?x[n]:FILLS[n]?FILLS[n]():m);
+const WT=(k,x)=>W(k,x).replace(/<br>/g,'\n').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#0?39;/g,"'").replace(/&amp;/g,'&');
+/* a list of "Name: meaning" lines */
+const WL=k=>(String(WORDS[k]??'').match(/<li>.*?<\/li>/gs)||[]).map(t=>{t=t.replace(/<\/?li>/g,'');const i=t.indexOf(': ');return i<0?[t,'']:[t.slice(0,i),t.slice(i+2)];});
+async function loadWords(){const el=document.getElementById('portal-words');
+  if(el)WORDS=JSON.parse(el.textContent);
+  else{const r=await fetch('words.json');for(const e of (await r.json()).entries)WORDS[e.key]=e.text;}
+  for(const [i,[n,t]] of WL('neighborhood-types').entries())if(TYPES[i]){TYPES[i][0]=n;TYPES[i][2]=t;}}
+const PAGES=['map','crashes','neighborhoods','cities','roads','walking','access','intervene','methods'];
+const TOOLS=['map','intervene','methods'];
+const PNAME=p=>TOOLS.includes(p)?W(p+'-headline'):W('menu-'+p);
+const LEGACY={region:'cities',change:'intervene',tell:'map',home:'map',density:'crashes'};
+const APP={data:null,geo:{},mpo:{},ht:{},acc:{},types:{},set:'us',group:'us100',metro:'raleigh',page:'map',dbn:'i',ntMode:'two',cmView:'home',cmWhat:0,htView:'ht',w:innerWidth};
+const M=()=>APP.data.metros[APP.metro];
+const NAT=()=>APP.data.nat;
+/* one figure, nat.crash.per_death ($ millions per person killed), drives every crash cost */
+const CRF=()=>APP.data.nat.crash.per_death;
+const CRFT=()=>'$'+CRF().toFixed(1)+' million';
+const SETL=()=>APP.data.sets.us||[];
+const GRPL=()=>APP.data.groups[APP.group]||SETL();
+const allM=()=>GRPL().map(s=>APP.data.metros[s]).filter(Boolean);
+const ALL100=()=>SETL().map(s=>APP.data.metros[s]).filter(Boolean);
+const NM=()=>allM().length;
+const POOL=()=>(APP.data.pools||{})[APP.group]||{};
+const rampOf=r=>r==null?'--z0':r<8?'--z1':r<12?'--z2':r<16?'--z3':r<22?'--z4':r<30?'--z5':r<45?'--z6':'--z7';
+/* the region in a sentence: 'the Raleigh region', but 'the Capital Region' */
+const RG=d=>/region$/i.test(d.region)?d.region:d.region+' region';
+const H=(page,slug)=>`#${page}-${slug||APP.metro}`;
+const plain=s=>String(s).replace(/<[^>]+>/g,'');
+const CC14=()=>ALL100().filter(v=>v.cong&&v.deaths.cost24<v.cong.cost/1000);
+
+/* ---------- routing: #<page>-<region> ---------- */
+function parseHash(){let h=decodeURIComponent(location.hash.replace(/^#/,''));if(!h)return{};h=h.replace(/^(us|tx)\//,'');let page,slug;
+  if(h.includes('.')){const i=h.indexOf('.');page=h.slice(0,i);slug=h.slice(i+1);}else{const i=h.indexOf('-');if(i<0)page=h;else{page=h.slice(0,i);slug=h.slice(i+1);}}
+  page=LEGACY[page]||page;return{page,slug};}
+function setHash(replace){const h=H(APP.page);if(location.hash===h)return;try{if(replace)history.replaceState(null,'',h);else history.pushState(null,'',h);}catch(e){location.hash=h;}}
+function applyRoute(r){if(r.page&&PAGES.includes(r.page))APP.page=r.page;if(r.slug&&APP.data.metros[r.slug])APP.metro=r.slug;if(!APP.data.metros[APP.metro])APP.metro='raleigh';}
+function navigate(page,slug,scroll){if(page&&PAGES.includes(page))APP.page=page;if(slug&&APP.data.metros[slug]){APP.metro=slug;try{localStorage.setItem('fc-ws-metro',slug);}catch(e){}}setHash(false);render(scroll!==false);}
+function route(){applyRoute(parseHash());setHash(true);render(true);}
+window.addEventListener('hashchange',route);
+
+/* ---------- boot ---------- */
+async function boot(){
+  const [r]=await Promise.all([fetch('data/metros.json'),loadWords()]);APP.data=await r.json();
+  $('#foot-line').innerHTML=W('footer-line');
+  for(const m of Object.values(APP.data.metros)){const x=m.deaths;x.cost14=x.d14*CRF()/1000;x.cost24=x.d24*CRF()/1000;}
+  try{const s=localStorage.getItem('fc-ws-metro');if(s&&APP.data.metros[s])APP.metro=s;}catch(e){}
+  applyRoute(parseHash());
+  $('#metro').addEventListener('change',()=>navigate(null,$('#metro').value,false));
+  document.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();APP.sec=a.dataset.sec||null;navigate(a.dataset.page,a.dataset.metro||null,true);});
+  initCombo();
+  setHash(true);render(false);
+  const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener?.('change',()=>render(false));
+  new MutationObserver(()=>render(false)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(innerWidth-APP.w)>40){APP.w=innerWidth;render(false);}},220);});
+}
+
+/* ---------- region picker: a searchable combobox; native grouped select under 640 px ---------- */
+const ST_NAME={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
+function pickerGroups(){const L=ALL100();const by={};for(const m of L){const st=(m.name.split(', ').pop()||'').split('-')[0];const k=ST_NAME[st]||st;(by[k]=by[k]||[]).push(m);}
+  return Object.keys(by).sort().map(k=>[k,by[k].sort((a,b)=>(a.rank_2024||999)-(b.rank_2024||999))]);}
+const optLabel=m=>m.rank_2024?`${m.short} (#${m.rank_2024})`:m.short;
+function buildNative(){const sel=$('#metro');sel.innerHTML=pickerGroups().map(([g,ms])=>`<optgroup label="${esc(g)}">${ms.map(m=>`<option value="${m.slug}">${esc(optLabel(m))}</option>`).join('')}</optgroup>`).join('');sel.value=APP.metro;}
+function initCombo(){const inp=$('#metro-in'),list=$('#metro-list');if(!inp)return;let active=-1,items=[];
+  const close=()=>{list.hidden=true;inp.setAttribute('aria-expanded','false');active=-1;};
+  const open=(q)=>{const ql=(q||'').trim().toLowerCase();let html='';items=[];
+    for(const [g,ms] of pickerGroups()){const hit=ms.filter(m=>!ql||[m.short,m.region,m.name,m.official_short||'',...(m.states||[])].some(x=>String(x).toLowerCase().includes(ql)));if(!hit.length)continue;
+      html+=`<li class="grp" role="presentation">${esc(g)}</li>`;for(const m of hit){items.push(m.slug);html+=`<li role="option" id="opt-${m.slug}" data-slug="${m.slug}" aria-selected="${m.slug===APP.metro}">${esc(optLabel(m))}${m.region!==m.short?`<span class="sub">${esc(m.region)}</span>`:m.official_short?`<span class="sub">${esc(m.official_short)}</span>`:''}</li>`;}}
+    list.innerHTML=html||`<li class="grp">No region matches “${esc(q)}”</li>`;list.hidden=false;inp.setAttribute('aria-expanded','true');active=-1;};
+  const mark=()=>{list.querySelectorAll('[role=option]').forEach((li,i)=>{li.classList.toggle('active',i===active);if(i===active){li.scrollIntoView({block:'nearest'});inp.setAttribute('aria-activedescendant',li.id);}});};
+  const choose=(slug)=>{close();inp.value=M().short;if(slug&&slug!==APP.metro)navigate(null,slug,false);inp.value=M().short;};
+  inp.addEventListener('focus',()=>{inp.select();open('');});
+  inp.addEventListener('input',()=>open(inp.value));
+  inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();if(list.hidden)open(inp.value);active=Math.min(items.length-1,active+1);mark();}
+    else if(e.key==='ArrowUp'){e.preventDefault();active=Math.max(0,active-1);mark();}
+    else if(e.key==='Enter'){e.preventDefault();if(active>=0)choose(items[active]);else if(items.length)choose(items[0]);}
+    else if(e.key==='Escape'){close();inp.value=M().short;inp.blur();}});
+  inp.addEventListener('blur',()=>setTimeout(()=>{if(!list.hidden)close();inp.value=M().short;},160));
+  list.addEventListener('pointerdown',e=>{const li=e.target.closest('[role=option]');if(li){e.preventDefault();choose(li.dataset.slug);}});
+}
+
+/* ---------- shared chrome ---------- */
+function renderBar(){
+  const navA=k=>`<a href="${H(k)}" data-page="${k}" ${k===APP.page?'aria-current="page"':''}><span class="lf">${W('menu-'+k)}</span><span class="ls" aria-hidden="true">${W('menu-short-'+k)}</span></a>`;
+  $('#nav').innerHTML=PAGES.filter(p=>!TOOLS.includes(p)).map(navA).join('');
+  $('#tools').innerHTML=PAGES.filter(p=>TOOLS.includes(p)&&p!=='map').map(navA).join('');
+  buildNative();const inp=$('#metro-in');if(inp&&document.activeElement!==inp){inp.value=M().short;inp.placeholder='Type a metro or state';}
+  document.title=(APP.page==='map'?'':plain(PNAME(APP.page)).replace(/&amp;/g,'&')+' · '+M().short+' · ')+'Farm&City Metro Data Board';
+  document.querySelector('.brand').setAttribute('href',H('map'));
+  document.querySelectorAll('footer a[data-page]').forEach(a=>a.setAttribute('href',H(a.dataset.page)));
+}
+const lede=(k,x)=>W(k,x)?`<p class="lede">${W(k,x)}</p>`:'';
+const hint=k=>W(k)?`<p class="maphint">${W(k)}</p>`:'';
+function hero(o){const d=M(),isMap=APP.page==='map';
+  const eb=$('#eyebrow');eb.hidden=!isMap;eb.innerHTML=isMap?(o.eyebrow||''):'';
+  const t=$('#title');t.textContent=o.title||d.short;t.className=/\n/.test(o.title||'')?'eq':(o.title&&o.title.length>26)?'long':'';
+  const sn=$('#sentence');sn.innerHTML=isMap?(o.sentence||''):'';sn.hidden=!isMap||!o.sentence;
+  const kh=$('#kpis-h');kh.hidden=true;kh.textContent='';
+  const k=o.kpis||[];const el=$('#kpis');el.hidden=!k.length;el.className='kpis'+(k.length===2?' c2':'');
+  el.innerHTML=k.map(([l,v,s,cls])=>`<div class="kpi"><div class="l">${l}</div><div class="v ${cls||''}">${v}</div><div class="s">${s||''}</div></div>`).join('');
+}
+const panel=(title,lede,body,strip)=>`<section class="panel"><div class="body">${title?`<h2>${title}</h2>`:''}${lede?`<p class="lede">${lede}</p>`:''}${body||''}</div>${strip?`<div class="strip">${strip}</div>`:''}</section>`;
+const tile=(cls,l,v,s)=>`<div class="tile ${cls||''}"><div class="l">${l}</div><div class="v${/^[^0-9$+−-]/.test(plain(v))&&String(v).length>8?' text':''}">${v}</div><div class="s">${s||''}</div></div>`;
+const tiles=(arr)=>`<div class="tiles c${arr.length===4?4:arr.length===2?2:arr.length===1?1:3}">${arr.join('')}</div>`;
+const invite=(txt,sub)=>!txt&&!sub?'':`<div class="invite">${txt?`<p>${txt}</p>`:''}${sub?`<span>${sub}</span>`:''}</div>`;
+const mlink=sec=>!W('methods-link')?'':`<p class="mlink"><a href="${H('methods')}" data-page="methods" data-sec="${sec}">${W('methods-link')}</a></p>`;
+async function render(scrollTop){
+  if(!APP.data)return;
+  renderBar();
+  const fn={map:pageMap,crashes:pageCrashesAll,neighborhoods:pageNeighborhoods,cities:()=>pageAccess('cities'),access:()=>pageAccess('access'),walking:pageWalking,roads:pageRoads,intervene:pageIntervene,methods:pageMethods}[APP.page]||pageMap;
+  const token=APP.token=(APP.token||0)+1;
+  let out;try{out=await fn();}catch(e){out={title:plain(PNAME(APP.page)),sentence:'',kpis:[],main:`<p class="loading">This page did not load for ${esc(M().short)} (${esc(e.message)}). Pick another page or region, or reload.</p>`};}
+  if(token!==APP.token)return;
+  hero(out);document.body.dataset.page=APP.page;
+  const root=$('#page');root.innerHTML=out.main;
+  if(scrollTop)window.scrollTo({top:0,behavior:'auto'});
+  if(APP.sec){const t=APP.page==='methods'&&document.getElementById('m-'+APP.sec);APP.sec=null;if(t)t.scrollIntoView();}
+  for(const el of root.querySelectorAll('[data-after]')){const f=AFTER[el.dataset.after];if(f){try{f(el);}catch(e){console.error(el.dataset.after,e);}}}
+}
+const AFTER={};
+const strip=(...parts)=>parts.filter(Boolean).join(' · ');
+function segBind(sel,cb){const seg=$(sel);if(!seg)return;seg.onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of seg.querySelectorAll('button'))x.setAttribute('aria-pressed',x===b?'true':'false');cb(b.dataset.v);};}
+
+const linkify=s=>esc(s).replace(/(https?:\/\/[^\s;,)]+)/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\//,'').replace(/\/$/,'').slice(0,60)}</a>`);
+
+/* ---------- data loading ---------- */
+const HTB=[[35,'--a1','under 35%'],[40,'--a2','35–40%'],[45,'--a3','40–45%'],[50,'--z3','45–50%'],[55,'--z5','50–55%'],[65,'--z6','55–65%'],[1e9,'--z7','65% or more']];
+const htRamp=v=>v==null?'--z0':HTB.find(b=>v<b[0])[1];
+async function loadHT(slug){if(APP.ht[slug])return APP.ht[slug];const r=await fetch(`data/ht/${slug}.json`);if(!r.ok)return null;return APP.ht[slug]=await r.json();}
+async function loadGeo(slug){if(APP.geo[slug])return APP.geo[slug];const r=await fetch(`data/geo/${slug}.json`);if(!r.ok)throw new Error('map file missing');return APP.geo[slug]=await r.json();}
+async function loadMpo(slug){try{const g=await loadGeo(slug);return g.mpo||{summary:{},members:[],notes:[]};}catch(e){return {summary:{},members:[],notes:[]};}}
+async function loadAcc(slug){if(slug in APP.acc)return APP.acc[slug];if(!APP.data.metros[slug].acc.has)return APP.acc[slug]=null;const r=await fetch(`data/access/${slug}.json`);return APP.acc[slug]=r.ok?await r.json():null;}
+
+/* ---------- charts ---------- */
+AFTER.costs=()=>{const d=M(),c=d.cong,el=$('#costcompare');if(!c){el.innerHTML='';return;}
+  const cr=d.deaths.cost24,cg=c.cost/1000,x0=118,x1=340,max=Math.max(cr,cg);const X=v=>x0+v/max*(x1-x0);const rows=[['Crashes',cr,'--problem'],['Congestion',cg,'--second']];let s='';
+  rows.forEach(([l,v,col],i)=>{const y=14+i*48;s+=`<text x="0" y="${y+17}" style="font-size:14px;fill:${css('--ink2')}">${l}</text><rect x="${x0}" y="${y}" width="${Math.max(2,X(v)-x0)}" height="26" fill="${css(col)}"/><text class="val" x="${X(v)+6}" y="${y+17}" style="font-size:15px;font-family:${css('--f-display')}">${bil(v)}</text>`;});
+  el.innerHTML=s;};
+/* ---------- comparison charts over the 100 metros ---------- */
+const clipLab=(l,narrow)=>narrow&&l.length>15?l.slice(0,14).replace(/[\s-]+$/,'')+'…':l;
+const RH=(rows,narrow,base)=>rows.length>60?(narrow?16:15):base;
+function chartW(el){return Math.max(320,el.clientWidth||700);}
+function rowInteract(el,rows,tipText,noSelect){
+  const tip=el.querySelector('.tip');if(!tip)return;
+  el.querySelectorAll('.row').forEach(g=>{const r=rows[+g.dataset.i];
+    g.addEventListener('pointermove',e=>{if(!tipText)return;const b=el.getBoundingClientRect();tip.innerHTML=tipText(r);tip.style.left=Math.min(e.clientX-b.left,b.width-230)+'px';tip.style.top=(e.clientY-b.top)+'px';tip.hidden=false;});
+    g.addEventListener('pointerleave',()=>tip.hidden=true);
+    if(!noSelect&&r.k)g.addEventListener('click',()=>{navigate(null,r.k,false);window.scrollTo({top:0,behavior:'smooth'});});});
+}
+/* before/after dumbbell: hollow ring earlier, filled later colored by direction */
+function dumbbellRows(el,rows,o){
+  const W=chartW(el),narrow=W<560,L=narrow?104:160,R=narrow?30:40,top=28,rh=o.tall?40:RH(rows,narrow,narrow?19:18),H=top+rows.length*rh+10;
+  const max=o.max||Math.max(...rows.flatMap(r=>[r.a,r.b]))*1.05,X=v=>L+(W-L-R)*v/max;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||''}">`;
+  for(let t=0;t<=max;t+=o.ticks){s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${top-6}" y2="${H}" stroke="${css('--line')}"/><text x="${X(t)}" y="${top-12}" text-anchor="middle">${o.fmt(t)}</text>`;}
+  if(o.ref!=null){s+=`<line x1="${X(o.ref)}" x2="${X(o.ref)}" y1="${top-6}" y2="${H}" stroke="${css('--muted')}" stroke-dasharray="4 3" stroke-width="1.5"/>`;}
+  rows.forEach((r,i)=>{const y=top+i*rh+rh/2,sel=r.k===APP.metro&&!o.noSelect,worse=o.worseIfDown?r.b<r.a:r.b>r.a,c=css(Math.abs(r.b-r.a)<1e-9?'--muted':worse?'--problem':'--good');
+    s+=`<g class="row" data-i="${i}"><rect class="hit" x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="${sel?css('--band'):'transparent'}"/>`;
+    s+=`<text x="${L-10}" y="${y+4}" text-anchor="end" class="${sel?'hlab':''}">${esc(clipLab(r.label,narrow))}</text>`;
+    s+=`<line x1="${X(r.a)}" x2="${X(r.b)}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="${sel?3:2}" stroke-opacity=".55"/>`;
+    s+=`<circle cx="${X(r.a)}" cy="${y}" r="4" fill="${css('--panel')}" stroke="${css('--muted')}" stroke-width="1.6"/>`;
+    s+=`<circle cx="${X(r.b)}" cy="${y}" r="${sel?6:4.6}" fill="${c}"/>`;
+    const lab=o.labelVals?`${o.fmtv?o.fmtv(r.a):r.a.toFixed(1)} → ${o.fmtv?o.fmtv(r.b):r.b.toFixed(1)}`:(sel?(r.tag||`${r.a.toFixed(1)} → ${r.b.toFixed(1)}`):(r.tag||''));
+    if(lab)s+=`<text x="${X(Math.max(r.a,r.b))+10}" y="${y+4}" class="${sel||o.labelVals?'val':''}" style="font-size:${sel?12:11}px">${lab}</text>`;
+    s+=`</g>`;});
+  s+=`</svg><div class="tip" hidden></div>`;el.innerHTML=s;rowInteract(el,rows,o.tipText,o.noSelect);}
+/* two-point rows with fixed colors (least dense vs most dense) */
+function pairRows(el,rows,o){
+  const W=chartW(el),narrow=W<560,L=narrow?104:160,R=narrow?50:60,top=28,rh=RH(rows,narrow,narrow?19:18),H=top+rows.length*rh+10;
+  const max=Math.max(...rows.flatMap(r=>[r.a,r.b]))*1.05,X=v=>L+(W-L-R)*v/max;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||''}">`;
+  for(let t=0;t<=max;t+=o.ticks){s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${top-6}" y2="${H}" stroke="${css('--line')}"/><text x="${X(t)}" y="${top-12}" text-anchor="middle">${o.fmt(t)}</text>`;}
+  rows.forEach((r,i)=>{const y=top+i*rh+rh/2,sel=r.k===APP.metro;
+    s+=`<g class="row" data-i="${i}"><rect class="hit" x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="${sel?css('--band'):'transparent'}"/>`;
+    s+=`<text x="${L-10}" y="${y+4}" text-anchor="end" class="${sel?'hlab':''}">${esc(clipLab(r.label,narrow))}</text>`;
+    s+=`<line x1="${X(r.a)}" x2="${X(r.b)}" y1="${y}" y2="${y}" stroke="${css('--grid')}" stroke-width="${sel?3:2.5}"/>`;
+    s+=`<circle cx="${X(r.b)}" cy="${y}" r="${sel?6:4.6}" fill="${css(o.cb)}"/><circle cx="${X(r.a)}" cy="${y}" r="${sel?6:4.6}" fill="${css(o.ca)}" stroke="${css('--panel')}" stroke-width="1"/>`;
+    if(r.tag)s+=`<text x="${X(Math.max(r.a,r.b))+10}" y="${y+4}" class="val" style="font-size:11px;fill:${css(r.tagColor||'--ink')}">${r.tag}</text>`;
+    s+=`</g>`;});
+  s+=`</svg><div class="tip" hidden></div>`;el.innerHTML=s;rowInteract(el,rows,o.tipText);}
+/* three-point rows: region (gray), nimby (problem), yimby (good) */
+function tripleRows(el,rows,o){
+  const W=chartW(el),narrow=W<560,L=narrow?112:175,R=narrow?48:64,top=28,rh=RH(rows,narrow,narrow?19:18),H=top+rows.length*rh+10;
+  const vals=rows.flatMap(r=>[r.a,r.b].concat(r.c!=null?[r.c]:[]));const lo=Math.min(0,...vals),hi=Math.max(...vals)*1.04;
+  const LP=narrow?42:52;const X=v=>L+LP+(v-lo)/(hi-lo)*(W-L-LP-R);let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||''}">`;
+  for(const tk of o.ticks(lo,hi)){const x=X(tk);s+=`<line x1="${x}" x2="${x}" y1="${top-6}" y2="${H}" stroke="${css('--line')}"/><text x="${x}" y="${top-12}" text-anchor="middle">${o.fmt(tk)}</text>`;}
+  if(lo<0){s+=`<line x1="${X(0)}" x2="${X(0)}" y1="${top-6}" y2="${H}" stroke="${css('--grid')}" stroke-width="1.5"/>`;}
+  rows.forEach((r,i)=>{const y=top+i*rh+rh/2,sel=r.k===APP.metro;const ex=[r.a,r.b].concat(r.c!=null?[r.c]:[]);
+    s+=`<g class="row" data-i="${i}"><rect class="hit" x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="${sel?css('--band'):'transparent'}"/>`;
+    s+=`<text x="${L-10}" y="${y+4}" text-anchor="end" class="${sel?'hlab':''}">${r.label}</text>`;
+    s+=`<line x1="${X(Math.min(...ex))}" x2="${X(Math.max(...ex))}" y1="${y}" y2="${y}" stroke="${css('--grid')}" stroke-width="3" stroke-linecap="round"/>`;
+    s+=`<circle cx="${X(r.a)}" cy="${y}" r="5" fill="${css('--grid')}"/>`+(r.c!=null?`<circle cx="${X(r.c)}" cy="${y}" r="5" fill="${css('--good')}"/>`:'')+(r.nb?'':`<circle cx="${X(r.b)}" cy="${y}" r="5" fill="${css('--problem')}"/>`);
+    if(r.tagM)s+=`<text x="${X(r.a)+8}" y="${y+4}" style="font-size:11px;font-weight:600">${r.tagM}</text>`;
+    if(r.tagL)s+=`<text x="${X(Math.min(...ex))-9}" y="${y+4}" text-anchor="end" style="font-size:11px;font-weight:800;fill:${css('--good-ink')}">${r.tagL}</text>`;
+    if(r.tag){const right=r.b>=r.a;s+=`<text x="${right?X(r.b)+9:X(r.b)-9}" y="${y+4}" text-anchor="${right?'start':'end'}" style="font-size:11px;font-weight:800;fill:${css('--problem-ink')}">${r.tag}</text>`;}
+    s+=`</g>`;});
+  s+=`</svg><div class="tip" hidden></div>`;el.innerHTML=s;rowInteract(el,rows,o.tipText);}
+function stackedRows(el,rows){
+  const W=chartW(el),narrow=W<560,L=narrow?100:150,RC=narrow?46:64,top=30,rh=RH(rows,narrow,19),H=top+rows.length*rh+10;
+  const max=Math.max(...rows.map(r=>r.a+r.b))*1.12;const X=v=>L+v/max*(W-L-RC-8);const step=narrow?(max>3500?2000:1000):(max>5000?1000:500);let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Crash plus congestion cost per resident by metro">`;
+  for(let v=0;v<=max;v+=step){const x=X(v);s+=`<line x1="${x}" x2="${x}" y1="${top-6}" y2="${H}" stroke="${css('--line')}"/>`;if(!(narrow&&x>W-128))s+=`<text x="${x}" y="${top-12}" text-anchor="middle">$${v.toLocaleString('en-US')}</text>`;}
+  s+=`<text x="${W}" y="${top-12}" text-anchor="end" style="font-size:11px">Bigger cost</text>`;const fs=narrow?9:10.5;
+  rows.forEach((r,i)=>{const y=top+i*rh+rh/2,h=rh-5,sel=r.k===APP.metro;
+    s+=`<g class="row" data-i="${i}"><rect class="hit" x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="${sel?css('--band'):'transparent'}"/>`;
+    s+=`<text x="${L-8}" y="${y+4}" text-anchor="end" class="${sel?'hlab':''}">${esc(clipLab(r.label,narrow))}</text>`;const x0=X(0),x1=X(r.a),x2=X(r.a+r.b);
+    s+=`<rect x="${x0}" y="${y-h/2}" width="${Math.max(0,x1-x0-1)}" height="${h}" fill="${css('--problem')}"/><rect x="${x1+1}" y="${y-h/2}" width="${Math.max(0,x2-x1-1)}" height="${h}" fill="${css('--second')}"/>`;
+    const lab=(v,xa,xb)=>{const w=xb-xa,txt='$'+Math.round(v).toLocaleString('en-US');return w>txt.length*fs*0.62+4?`<text x="${(xa+xb)/2}" y="${y+fs*0.36}" text-anchor="middle" style="font-size:${fs}px;font-weight:800;fill:#fff">${txt}</text>`:''};
+    s+=lab(r.a,x0,x1)+lab(r.b,x1,x2);s+=`<text x="${x2+5}" y="${y+4}" style="font-size:${fs}px;fill:${css('--ink')}">$${Math.round(r.a+r.b).toLocaleString('en-US')}</text>`;
+    const v=r.a>=r.b?r.a/r.b:-(r.b/r.a);const txt=(Math.round(Math.abs(v)*10)/10===1?Math.abs(v).toFixed(2):Math.abs(v).toFixed(1));
+    s+=`<text x="${W}" y="${y+4}" text-anchor="end" style="font-size:11px;font-weight:800;fill:${css(v>0?'--problem-ink':'--second')}">${txt}×</text></g>`;});
+  s+=`</svg><div class="tip" hidden></div>`;el.innerHTML=s;rowInteract(el,rows,r=>`<b>${esc(r.label)}</b><br>Crashes $${fmt(r.a)} · congestion $${fmt(r.b)} per resident, 2024<br>${r.a>=r.b?`Crashes cost ${(r.a/r.b).toFixed(1)}× congestion`:`Congestion costs ${(r.b/r.a).toFixed(1)}× crashes`}`);}
+function barRows(el,rows,o){
+  const W=chartW(el),narrow=W<560,L=narrow?120:190,R=narrow?48:70,top=28,rh=RH(rows,narrow,narrow?19:18),H=top+rows.length*rh+10;
+  const max=Math.max(o.ref||0,...rows.map(r=>r.v))*1.06,X=v=>L+(W-L-R)*v/max;let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||''}">`;
+  for(let t=0;t<=max;t+=o.ticks){s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${top-6}" y2="${H}" stroke="${css('--line')}"/><text x="${X(t)}" y="${top-12}" text-anchor="middle">${o.fmt(t)}</text>`;}
+  rows.forEach((r,i)=>{const y=top+i*rh+rh/2,h=rh-6,sel=r.k===APP.metro;
+    s+=`<g class="row" data-i="${i}"><rect class="hit" x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="${sel?css('--band'):'transparent'}"/>`;
+    s+=`<text x="${L-10}" y="${y+4}" text-anchor="end" class="${sel?'hlab':''}">${esc(clipLab(r.label,narrow))}</text><rect x="${X(0)}" y="${y-h/2}" width="${Math.max(1,X(r.v)-X(0))}" height="${h}" fill="${css(o.color)}" opacity="${sel?1:.78}"/>`;
+    s+=`<text x="${X(r.v)+6}" y="${y+4}" style="font-size:11px;${sel?`font-weight:800;fill:${css('--ink')}`:''}">${o.fmt(r.v)}</text></g>`;});
+  if(o.ref!=null)s+=`<line x1="${X(o.ref)}" x2="${X(o.ref)}" y1="${top-6}" y2="${H}" stroke="${css('--ink')}" stroke-width="2"/><text x="${X(o.ref)+5}" y="${top-12}" style="font-size:11px;font-weight:800;fill:${css('--ink')}">${o.refLabel}</text>`;
+  s+=`</svg><div class="tip" hidden></div>`;el.innerHTML=s;rowInteract(el,rows,o.tipText);}
+AFTER.dbdeaths=el=>{const N=NAT();const rows=allM().map(v=>({k:v.slug,label:v.short,a:v.deaths.r14,b:v.deaths.r24})).sort((p,q)=>q.b-p.b);
+  dumbbellRows($('#db-deaths'),rows,{max:Math.max(25,...rows.flatMap(r=>[r.a,r.b]))*1.04,ticks:5,fmt:v=>v,ref:N.dr24,aria:`Traffic deaths per 100,000 residents, 2014 and 2024, for ${NM()} metros`,tipText:r=>`<b>${esc(r.label)}</b><br>2014: ${r.a.toFixed(1)} · 2024: ${r.b.toFixed(1)} per 100,000`});};
+AFTER.dbcost=()=>{const rows=allM().filter(v=>v.cong).map(v=>({k:v.slug,label:v.short,a:v.deaths.cost24*1e9/v.pop,b:v.cong.cost*1e6/v.pop})).sort((x,y)=>y.a-x.a);stackedRows($('#db-cost'),rows);};
+AFTER.dbwalk=()=>{const N=NAT();const rows=allM().filter(v=>v.walk).map(v=>{const c=(v.walk.c24/v.walk.c14-1)*100;return {k:v.slug,label:v.short,a:v.walk.c14,b:v.walk.c24,tag:(c>=0?'+':'−')+Math.abs(c).toFixed(0)+'%',c};}).sort((x,y)=>y.c-x.c);
+  dumbbellRows($('#db-walk'),rows,{ticks:1,fmt:v=>v+'%',ref:N.c24,worseIfDown:true,aria:'Walk commute share 2014 and 2024 by metro',tipText:r=>`<b>${esc(r.label)}</b><br>2014: ${r.a.toFixed(1)}% · 2024: ${r.b.toFixed(1)}% of commuters walked (${r.tag})`});};
+AFTER.dbvmt=()=>{const N=NAT();const rows=allM().map(v=>({k:v.slug,label:`${v.short} (${pct(v.share.urban,0)})`,v:v.vmt.all,urb:v.share.urban})).sort((x,y)=>y.v-x.v);
+  barRows($('#db-vmt'),rows,{color:'--second',ticks:2000,fmt:v=>fmt(v),ref:N.vmt,refLabel:'U.S. '+fmt(N.vmt),aria:'Miles driven per person by metro',tipText:r=>`<b>${esc(r.label.split(' (')[0])}</b><br>${fmt(r.v)} miles per person per year · ${pct(r.urb,0)} of residents in urban neighborhoods`});};
+AFTER.walkseries=()=>{const d=M(),ws=d.walk_series,el=$('#walkseries');if(!ws)return;const W=760,H=300,L=46,R=16,T=16,B=36;
+  const pts=ws.filter(p=>p.m!=null);const ys=ws.map(p=>p.y);const y0=Math.min(...ys),y1=Math.max(...ys);
+  const vmax=Math.max(...pts.map(p=>p.m+(p.moe&&p.walked?p.m*p.moe/p.walked:0)),...ws.filter(p=>p.us!=null).map(p=>p.us))*1.15;
+  const X=y=>L+(y-y0)/(y1-y0)*(W-L-R),Y=v=>T+(1-v/vmax)*(H-T-B);let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Walk commute share over time, ${esc(d.short)} and the United States">`;
+  const step=vmax>5?1:0.5;for(let v=0;v<=vmax;v+=step){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--line')}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}%</text>`;}
+  for(const yr of [2000,2005,2010,2015,2020,2024]){if(yr<y0||yr>y1)continue;s+=`<text x="${X(yr)}" y="${H-12}" text-anchor="middle">${yr}</text>`;}
+  const band=pts.filter(p=>p.moe&&p.walked);if(band.length>2){const up=band.map(p=>`${X(p.y).toFixed(1)},${Y(p.m*(1+p.moe/p.walked)).toFixed(1)}`),dn=band.slice().reverse().map(p=>`${X(p.y).toFixed(1)},${Y(p.m*(1-p.moe/p.walked)).toFixed(1)}`);s+=`<polygon points="${up.concat(dn).join(' ')}" fill="${css('--second')}" opacity=".13"/>`;}
+  const us=ws.filter(p=>p.us!=null);s+=`<polyline fill="none" stroke="${css('--grid')}" stroke-width="2" points="${us.map(p=>`${X(p.y).toFixed(1)},${Y(p.us).toFixed(1)}`).join(' ')}"/>`;
+  s+=`<polyline fill="none" stroke="${css('--second')}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p=>`${X(p.y).toFixed(1)},${Y(p.m).toFixed(1)}`).join(' ')}"/>`;
+  for(const p of pts)s+=`<circle cx="${X(p.y)}" cy="${Y(p.m)}" r="3.2" fill="${css('--second')}"><title>${p.y}: ${p.m.toFixed(2)}% of commuters walked${p.us!=null?` (U.S. ${p.us.toFixed(2)}%)`:''}</title></circle>`;
+  const f=pts[0],l=pts[pts.length-1];s+=`<text class="val" x="${X(f.y)}" y="${Y(f.m)-9}" text-anchor="middle" style="font-size:12px">${f.m.toFixed(1)}%</text><text class="val" x="${X(l.y)}" y="${Y(l.m)-9}" text-anchor="middle" style="font-size:12px">${l.m.toFixed(1)}%</text>`;
+  const ul=us[us.length-1];s+=`<text x="${X(ul.y)-4}" y="${Y(ul.us)+(ul.us<l.m?16:-8)}" text-anchor="end" style="font-size:11.5px">U.S. ${ul.us.toFixed(1)}%</text>`;
+  el.innerHTML=s+'</svg>';};
+AFTER.httiers=()=>{const d=M(),HH=APP.ht[d.slug],el=$('#httiers');if(!HH||!el)return;
+  el.innerHTML=[['urban','Urban'],['suburban','Suburban'],['rural','Rural']].map(([t,nm])=>{const bs=HH.bg.filter(b=>b.tier===t&&b.ht!=null);const tot=bs.reduce((a,b)=>a+b.hh,0)||1;
+    const avg=bs.reduce((a,b)=>a+b.ht*b.hh,0)/tot,aff=100*bs.filter(b=>b.ht<=45).reduce((a,b)=>a+b.hh,0)/tot;
+    const segs=HTB.map((b,i)=>{const lo=i?HTB[i-1][0]:-1;const w=100*bs.filter(x=>x.ht>=lo&&x.ht<b[0]).reduce((a,x)=>a+x.hh,0)/tot;return w>0?`<div style="width:${w.toFixed(2)}%;background:var(${b[1]})" title="${b[2]}: ${w.toFixed(0)}% of households"></div>`:'';}).join('');
+    return `<div class="htrow"><div class="t"><span><b>${nm}</b> <span style="color:var(--muted);font-size:12.5px">· ${fmt(tot)} households · ${fmt(bs.length)} block groups</span></span><span>average <b>${avg.toFixed(0)}%</b></span></div><div class="htbar">${segs}</div><div class="note" style="margin-top:3px">${aff.toFixed(0)}% of households live in block groups at or under 45%</div></div>`;}).join('');};
+
+/* ---------- maps: one drawing routine for ZIP codes, block groups and tracts.
+   Shapes are base-36 pairs relative to the region origin (counties and water at 1/500 degree, ZIPs 1/1000, tracts, block groups and streets 1/2000).
+   o = {layer:'zips'|'bg'|'tracts'|'types', items, fill(it)->color, tip(it)->html, pick(it), aria}. Returns {recolor(fill,tip)} so a view can change without losing the zoom. ---------- */
+const dec=s=>s.split(' ').map(q=>q.split(',').map(v=>parseInt(v,36)));
+/* tract shapes in data/types: the first point, then the step to each next point */
+const decD=s=>{let x=0,y=0;return s.split(' ').map(q=>{const [a,b]=q.split(',');x+=parseInt(a,36);y+=parseInt(b,36);return [x,y];});};
+function drawMap(box,geo,m,o){
+  if(!geo||!geo.counties.length){box.innerHTML=`<div class="empty">No map data for ${esc(m.short)}.</div>`;return null;}
+  const [x0,y0]=geo.origin;const counties=geo.counties.map(([name,pts])=>({name,P:dec(pts)}));
+  let xa=1e9,xb=-1e9,ya=1e9,yb=-1e9;for(const c of counties)for(const [a,b] of c.P){const X=x0+a/500,Y=y0+b/500;xa=Math.min(xa,X);xb=Math.max(xb,X);ya=Math.min(ya,Y);yb=Math.max(yb,Y);}
+  const k=Math.cos((ya+yb)/2*Math.PI/180),S=640/Math.max((xb-xa)*k,yb-ya),pad=14;const VW=(xb-xa)*k*S+pad*2,VH=(yb-ya)*S+pad*2;
+  const px=x=>pad+(x-xa)*k*S,py=y=>pad+(yb-y)*S;
+  const pth=(P,sc,close)=>'M'+P.map(([a,b])=>px(x0+a/sc).toFixed(1)+' '+py(y0+b/sc).toFixed(1)).join('L')+(close?'Z':'');
+  const NS='vector-effect="non-scaling-stroke"',cl='c'+Math.random().toString(36).slice(2,7);
+  let fill=o.fill,tipf=o.tip;const items=o.items||[];const tr=o.layer==='tracts',ty=o.layer==='types';
+  let s=`<svg viewBox="0 0 ${VW.toFixed(0)} ${VH.toFixed(0)}" role="img" aria-label="${esc(o.aria||'Map')}, ${esc(m.short)}"><defs><clipPath id="${cl}">${counties.map(c=>`<path d="${pth(c.P,500,true)}"/>`).join('')}</clipPath></defs><g>`;
+  for(const c of counties)s+=`<path d="${pth(c.P,500,true)}" fill="${css(tr||ty?'--cell':'--z0')}" stroke="none"/>`;
+  if(!tr){const sc=o.layer==='zips'?1000:2000,sw=o.layer==='zips'?.7:.35;s+=`<g clip-path="url(#${cl})">`;
+    items.forEach((z,i)=>{const dd=z.P.split(';').map(r=>pth(ty?decD(r):dec(r),sc,true)).join('');
+      s+=`<path class="nt" data-i="${i}" d="${dd}" fill="${fill(z)}" fill-rule="evenodd" stroke="${css('--panel')}" stroke-opacity="${o.layer==='zips'?1:.38}" stroke-width="${ty&&items.length>1500?.15:sw}" stroke-linejoin="round" ${NS}/>`;});
+    s+=`</g>`;}
+  for(const [,pts] of geo.water)s+=`<path d="${pth(dec(pts),500,true)}" fill="${css('--water')}" stroke="none" style="pointer-events:none"/>`;
+  for(const pts of (geo.rivers||[])){const P=dec(pts);if(P.length>1)s+=`<path d="${pth(P,500,false)}" fill="none" stroke="${css('--water-line')}" stroke-width="1.6" ${NS} style="pointer-events:none"/>`;}
+  if(tr)items.forEach((t,i)=>{const c=fill(t);const dd=t.P.split(';').map(r=>pth(dec(r),2000,true)).join('');s+=`<path class="nt" data-i="${i}" d="${dd}" fill="${c}" fill-opacity=".78" stroke="${c}" stroke-width="1.4" stroke-linejoin="round" ${NS}/>`;});
+  const ST=geo.streets;if(ST){s+=`<g clip-path="url(#${cl})" style="pointer-events:none" stroke="${css('--street')}" fill="none" stroke-linejoin="round" stroke-linecap="round">`;
+    const Wd={t:.5,s:.7,p:1.1,m:1.8},O={t:.5,s:.55,p:.75,m:.9};
+    for(const c of ['t','s','p','m']){const dd=(ST[c]||[]).map(pts=>pth(dec(pts),2000,false)).join('');if(dd)s+=`<path class="st st-${c}" d="${dd}" stroke-width="${Wd[c]}" opacity="${O[c]}" ${NS}/>`;}
+    s+=`</g>`;}
+  for(const c of counties)s+=`<path d="${pth(c.P,500,true)}" fill="none" stroke="${css('--ink2')}" stroke-width="1.1" opacity=".75" ${NS} style="pointer-events:none"/>`;
+  const cb={};for(const c of counties){const xs=c.P.map(p=>px(x0+p[0]/500)),ys=c.P.map(p=>py(y0+p[1]/500));const a=(Math.max(...xs)-Math.min(...xs))*(Math.max(...ys)-Math.min(...ys));if(!cb[c.name]||a>cb[c.name].a)cb[c.name]={a,X:(Math.min(...xs)+Math.max(...xs))/2,Y:(Math.min(...ys)+Math.max(...ys))/2};}
+  const waterC=[];{const named={};for(const [name,pts] of geo.water){if(!name||/Gulf/.test(name))continue;const P=dec(pts);const xs=P.map(p=>px(x0+p[0]/500)),ys=P.map(p=>py(y0+p[1]/500));const area=(Math.max(...xs)-Math.min(...xs))*(Math.max(...ys)-Math.min(...ys));if(!named[name]||area>named[name].area)named[name]={area,c:[(Math.max(...xs)+Math.min(...xs))/2,(Math.max(...ys)+Math.min(...ys))/2]};}
+    Object.entries(named).sort((a,b)=>b[1].area-a[1].area).forEach(([n,q])=>waterC.push({name:n.replace(/^Lk /,'Lake ').replace(/ Lk$/,' Lake'),area:q.area,c:q.c}));}
+  s+=`<g class="lbl" style="pointer-events:none"></g></g></svg><div class="tip" hidden></div><div class="zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="reset" aria-label="Reset view">↺</button></div>`;
+  box.innerHTML=s;
+  const svg=box.querySelector('svg'),lg=svg.querySelector('.lbl'),tip=box.querySelector('.tip');
+  let vb={x:0,y:0,w:VW,h:VH};
+  const labels=()=>{const f=vb.w/VW,inV=(X,Y)=>X>vb.x+20*f&&X<vb.x+vb.w-20*f&&Y>vb.y+14*f&&Y<vb.y+vb.h-14*f;let L='';
+    for(const [n,c] of Object.entries(cb))if(inV(c.X,c.Y))L+=`<text x="${c.X.toFixed(1)}" y="${c.Y.toFixed(1)}" text-anchor="middle" style="font-size:${(10.5*f).toFixed(2)}px;stroke-width:${(3*f).toFixed(2)}px">${esc(n)}</text>`;
+    const tt=svg.querySelector('.st-t');if(tt)tt.style.display=f<.45?'':'none';if(ty){const ss=svg.querySelector('.st-s'),sp=svg.querySelector('.st-p');if(ss)ss.style.display=f<.6?'':'none';if(sp)sp.style.display=f<.8||items.length<1500?'':'none';}
+    waterC.filter(w=>inV(w.c[0],w.c[1])).slice(0,f<.5?8:4).forEach(w=>{L+=`<text class="wl" x="${w.c[0].toFixed(1)}" y="${w.c[1].toFixed(1)}" text-anchor="middle" style="font-size:${(11*f).toFixed(2)}px">${esc(w.name)}</text>`;});
+    lg.innerHTML=L;};
+  const apply=()=>{svg.setAttribute('viewBox',`${vb.x.toFixed(2)} ${vb.y.toFixed(2)} ${vb.w.toFixed(2)} ${vb.h.toFixed(2)}`);labels();};
+  const clamp=()=>{vb.w=Math.min(VW,Math.max(VW/16,vb.w));vb.h=vb.w*VH/VW;vb.x=Math.min(VW-vb.w,Math.max(0,vb.x));vb.y=Math.min(VH-vb.h,Math.max(0,vb.y));};
+  const toSvg=(cx,cy)=>{const r=svg.getBoundingClientRect();const sc=Math.max(vb.w/r.width,vb.h/r.height);const ox=(r.width-vb.w/sc)/2,oy=(r.height-vb.h/sc)/2;return [vb.x+(cx-r.left-ox)*sc,vb.y+(cy-r.top-oy)*sc,sc];};
+  const zoomAt=(fac,cx,cy)=>{const [X,Y]=cx==null?[vb.x+vb.w/2,vb.y+vb.h/2]:toSvg(cx,cy);const nw=Math.min(VW,Math.max(VW/16,vb.w/fac)),r=nw/vb.w;vb.x=X-(X-vb.x)*r;vb.y=Y-(Y-vb.y)*r;vb.w=nw;vb.h=nw*VH/VW;clamp();apply();};
+  if(o.view)vb={...o.view};
+  else if(o.fit&&items.length){let a=1e9,b=-1e9,c=1e9,e=-1e9;for(const t of items)for(const r of t.P.split(';'))for(const [u,v] of dec(r)){const X=px(x0+u/2000),Y=py(y0+v/2000);a=Math.min(a,X);b=Math.max(b,X);c=Math.min(c,Y);e=Math.max(e,Y);}
+    const mw=Math.max((b-a)*1.5,(e-c)*1.5*VW/VH,VW/5);if(mw<VW*0.85){vb.w=mw;vb.h=mw*VH/VW;vb.x=(a+b)/2-vb.w/2;vb.y=(c+e)/2-vb.h/2;clamp();}}
+  apply();
+  box.querySelector('.zoom').addEventListener('click',e=>{const z=e.target.closest('button');if(!z)return;if(z.dataset.z==='in')zoomAt(1.6);else if(z.dataset.z==='out')zoomAt(1/1.6);else{vb={x:0,y:0,w:VW,h:VH};apply();}});
+  svg.addEventListener("wheel",e=>{if(!(e.ctrlKey||e.metaKey||vb.w<VW-1))return;e.preventDefault();zoomAt(Math.exp(-e.deltaY*0.0018),e.clientX,e.clientY);},{passive:false});
+  svg.addEventListener('dblclick',e=>zoomAt(1.8,e.clientX,e.clientY));
+  const ptrs=new Map();let last=null,pinch=null,moved=false,selEl=null;
+  const show=(t,e)=>{const it=items[+t.dataset.i];if(!it||!tipf)return;const r=box.getBoundingClientRect();tip.innerHTML=tipf(it);
+    tip.style.left=Math.max(120,Math.min(e.clientX-r.left,r.width-120))+'px';tip.style.top=(e.clientY-r.top)+'px';tip.hidden=false;};
+  const pick=t=>{const it=items[+t.dataset.i];if(!it)return;if(selEl)selEl.classList.remove('sel');selEl=t;t.classList.add('sel');if(o.pick)o.pick(it);};
+  svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);last=[e.clientX,e.clientY];pinch=null;moved=false;svg.classList.add('drag');});
+  svg.addEventListener('pointermove',e=>{
+    if(ptrs.has(e.pointerId)){ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(Math.hypot(e.clientX-last[0],e.clientY-last[1])>2){moved=true;tip.hidden=true;}
+      if(ptrs.size===2){const [a,b]=[...ptrs.values()];const dd=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(pinch)zoomAt(dd/pinch,mx,my);pinch=dd;return;}
+      if(moved){const sc=toSvg(0,0)[2];vb.x-=(e.clientX-last[0])*sc;vb.y-=(e.clientY-last[1])*sc;last=[e.clientX,e.clientY];clamp();apply();}return;}
+    const t=e.target.closest('.nt');if(!t){tip.hidden=true;return;}show(t,e);});
+  const up=e=>{if(!moved){const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.nt');if(t){show(t,e);pick(t);}}ptrs.delete(e.pointerId);pinch=null;if(ptrs.size===1)last=[...ptrs.values()][0];if(!ptrs.size)svg.classList.remove('drag');};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);svg.classList.remove('drag');});
+  svg.addEventListener('mouseleave',()=>tip.hidden=true);
+  return {recolor(f,t){fill=f;if(t)tipf=t;svg.querySelectorAll('.nt').forEach(p=>{const it=items[+p.dataset.i];const c=fill(it);p.setAttribute('fill',c);if(tr)p.setAttribute('stroke',c);});tip.hidden=true;},
+    select(i){const p=svg.querySelector(`.nt[data-i="${i}"]`);if(p)pick(p);},view:()=>({...vb})};
+}
+
+/* ---------- U.S. MAP: one shaded map of the 100 regions, a button for each page's measure ---------- */
+const UFS=m=>{const U=APP.data.uf;return (m.states||[]).filter(s=>U[s]);};
+const MAPM=[
+ {k:'crashes',btn:'Crashes',col:'--problem',val:m=>m.deaths.cost24*1e9/(m.pop||m.pop_2024),f:v=>money(v),
+  rows:m=>[['Crash cost per resident',money(m.deaths.cost24*1e9/(m.pop||m.pop_2024))],['Cost of crashes',bil(m.deaths.cost24)],['Cost of congestion',m.cong?bil(m.cong.cost/1000):NA],['People killed in crashes, 2024',fmt(m.deaths.d24)]]},
+ {k:'neighborhoods',btn:'Zoning',col:'--l-orange',val:m=>m.burden&&m.burden.a.s24,f:v=>v.toFixed(0)+'%',
+  rows:m=>[['Housing cost, share of typical income',m.burden?pct(m.burden.a.s24,0):NA],['Ten years earlier',m.burden?pct(m.burden.a.s14,0):NA],['What residents pay for housing a month',m.burden?money(m.burden.a.cost24):NA],['Typical household income a year',m.burden?money(m.burden.inc24):NA]]},
+ {k:'cities',btn:'Cities',col:'--ink',val:m=>m.vmt.all,f:v=>fmt(v),
+  rows:m=>[['Miles driven per person a year',fmt(m.vmt.all)],['Residents in urban neighborhoods',pct(m.share.urban,0)],['Housing plus transportation, share of typical income',pct(m.ht.all.ht,0)],['People in poverty who live in urban neighborhoods',m.pov?pct(m.pov.urban.share,0):NA]]},
+ {k:'roads',btn:'Driving',col:'--second',val:m=>{const s=UFS(m);return s.length?APP.data.uf[s[0]].c2[1]:null;},f:v=>v.toFixed(0)+'%',
+  rows:m=>UFS(m).map(s=>[`${s}: road spending covered by user fees, 2024`,Math.round(APP.data.uf[s].c2[1])+'%']).concat(UFS(m).slice(0,1).map(s=>[`${s} in 2000`,Math.round(APP.data.uf[s].c2[0])+'%']))},
+ {k:'walking',btn:'Walking',col:'--good',val:m=>m.walk&&m.walk.c24,f:v=>v.toFixed(1)+'%',
+  rows:m=>[['Commuters who walk, 2024',m.walk?pct(m.walk.c24):NA],['In 2014',m.walk?pct(m.walk.c14):NA],['Work from home, 2024',m.walk?pct(m.walk.wfh24):NA]]},
+ {k:'access',btn:'Access',col:'--navy',val:m=>m.acc&&m.acc.transit,f:v=>fmt(v),
+  rows:m=>{const c=m.acc||{};return [['Jobs within 30 minutes by transit',c.transit!=null?fmt(c.transit):NA],['On foot',c.walk!=null?fmt(c.walk):NA],['By bicycle',c.bike!=null?fmt(c.bike):NA]];}}
+];
+const MAPOP=[.16,.32,.48,.64,.82,1];
+async function loadUS(){if(APP.us)return APP.us;const r=await fetch('data/usmap.json');if(!r.ok)throw new Error('map file missing');return APP.us=await r.json();}
+async function pageMap(){
+  await loadUS();if(!APP.mapK)APP.mapK='crashes';
+  const main=`
+  ${panel('<span id="us-title"></span>',null,
+   `<div class="ctl usbtn" id="us-btns" role="group" aria-label="What the map shows">${MAPM.map(x=>`<button type="button" data-v="${x.k}" aria-pressed="${x.k===APP.mapK}">${x.btn}</button>`).join('')}</div>
+    <div class="usone"><div><div class="usmap" id="usmap"></div><div id="us-legend"></div>
+      ${hint('map-hint')}</div></div><div data-after="usmap"></div>`,
+   null)}
+  <div class="glimpses c3">${usCards().join('')}</div>
+  ${W('map-closing')?`<div class="invite lines"><p>${W('map-closing')}</p></div>`:''}
+  ${mlink('map')}`;
+  return {eyebrow:'Farm&amp;City Metro Data Board',title:WT('map-headline'),sentence:W('map-intro'),kpis:[],main};
+}
+/* cards for the whole country */
+function usCards(){const A=ALL100(),N=NAT(),U=APP.data.uf['United States (50 states)'],P=(APP.data.pools.us100||{}).dbl;
+  const cr=A.reduce((a,v)=>a+v.deaths.cost24,0),cg=A.reduce((a,v)=>a+(v.cong?v.cong.cost/1000:0),0);
+  const h24=med(A.map(v=>v.burden?v.burden.a.s24:null));
+  const card=(page,name,pic,line)=>`<a class="glimpse" href="${H(page)}" data-page="${page}"><div class="caps">${name}</div><div class="pic">${pic}</div><p>${line}</p><span class="open">Look</span></a>`;
+  const bigN=v=>`<div class="bign">${v}</div>`;
+  return [
+    card('crashes',W('menu-crashes'),miniBars([['Traffic crashes, 2024',cr,'--problem','$'+Math.round(cr)+'B'],['Congestion, 2024',cg,'--second','$'+Math.round(cg)+'B']],Math.max(cr,cg)),W('card-crashes')),
+    card('neighborhoods',W('menu-neighborhoods'),bigN(Math.round(h24)+'%'),W('card-neighborhoods')),
+    card('cities',W('menu-cities'),miniShare(N.share),W('card-cities')),
+    card('roads',W('menu-roads'),bigN(Math.round(U.c2[1])+'%'),W('card-roads')),
+    card('walking',W('menu-walking'),bigN(pct(N.c24)),W('card-walking')),
+    card('access',W('menu-access'),bigN(fmt(Math.round(med(A.map(v=>v.acc?v.acc.transit:null))))),W('card-access'))
+  ];}
+function usBreaks(x){const v=ALL100().map(x.val).filter(n=>n!=null&&!isNaN(n)).sort((a,b)=>a-b);const q=p=>v[Math.min(v.length-1,Math.floor(p*v.length))];return [1,2,3,4,5].map(i=>q(i/6));}
+AFTER.usmap=()=>{const U=APP.us,box=$('#usmap');let sel=APP.metro;
+  const A=ALL100().slice().sort((a,b)=>(U.metros[b.slug]||{s:0}).s-(U.metros[a.slug]||{s:0}).s);   // small shapes drawn last, on top
+  let s=`<svg viewBox="0 0 ${U.w} ${U.h}" role="img" aria-label="Map of the 100 largest U.S. metros">`;
+  if(U.nation)s+=`<path d="${U.nation}" fill="${css('--cell')}" stroke="${css('--grid')}" stroke-width="1"/>`;
+  if(U.states)s+=`<path d="${U.states}" fill="none" stroke="${css('--grid')}" stroke-width=".7"/>`;
+  for(const m of A){const g=U.metros[m.slug];if(!g)continue;s+=`<g class="um" data-s="${m.slug}"><circle cx="${g.c[0]}" cy="${g.c[1]}" r="${Math.max(9,g.s/2)}" fill="transparent"/><path d="${g.d}" stroke-linejoin="round"/></g>`;}
+  s+=`<g class="ul" style="pointer-events:none"></g></svg><div class="tip" hidden></div>`;box.innerHTML=s;
+  const svg=box.querySelector('svg'),tip=box.querySelector('.tip');
+  // names for the biggest regions, where they fit
+  {const placed=[];let L='';const fs=10.5;const shapes=A.map(m=>{const g=U.metros[m.slug];return g?[g.c[0]-g.s/2,g.c[1]-g.s/2,g.c[0]+g.s/2,g.c[1]+g.s/2,m.slug]:null;}).filter(Boolean);
+    const hit=(b,o)=>!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]);
+    for(const m of ALL100().slice().sort((a,b)=>a.rank_2024-b.rank_2024).slice(0,60)){const g=U.metros[m.slug];if(!g)continue;const w=m.short.length*fs*0.56,h=fs+2,r=g.s/2+3;
+      const tries=[[g.c[0]+r,g.c[1]-h/2,'start'],[g.c[0]-r-w,g.c[1]-h/2,'start'],[g.c[0]-w/2,g.c[1]+r,'start'],[g.c[0]-w/2,g.c[1]-r-h,'start']];
+      for(const [x,y] of tries){const b=[x,y,x+w,y+h];if(b[0]<2||b[2]>U.w-2||b[1]<2||b[3]>U.h-2)continue;if(placed.some(o=>hit(b,o))||shapes.some(o=>o[4]!==m.slug&&hit(b,o)))continue;placed.push(b);L+=`<text x="${x.toFixed(1)}" y="${(y+fs).toFixed(1)}" style="font-size:${fs}px">${esc(m.short)}</text>`;break;}}
+    svg.querySelector('.ul').innerHTML=L;}
+  const paint=()=>{const x=MAPM.find(q=>q.k===APP.mapK),B=usBreaks(x),col=css(x.col);$('#us-title').textContent=WT('map-title-'+x.k);
+    svg.querySelectorAll('.um').forEach(g=>{const m=APP.data.metros[g.dataset.s],v=x.val(m),p=g.querySelector('path');let i=0;if(v!=null){while(i<B.length&&v>=B[i])i++;}
+      const c=v==null?css('--z0'):col;p.setAttribute('fill',c);p.setAttribute('stroke',c);p.setAttribute('stroke-width',1.6);p.setAttribute('opacity',v==null?1:MAPOP[i]);});
+    const lab=['under '+x.f(B[0]),...B.map(b=>x.f(b)+' +')];
+    $('#us-legend').innerHTML=`<div class="ramp" aria-hidden="true">${MAPOP.map(o=>`<div style="background:${col};opacity:${o}"></div>`).join('')}</div><div class="ramp-l">${lab.map(l=>`<span>${l}</span>`).join('')}</div><div class="legend" style="margin-top:6px"><span>The darkest shade is the highest.</span></div>`;
+    document.querySelectorAll('#us-btns button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===APP.mapK?'true':'false'));};
+  $('#us-btns').onclick=e=>{const b=e.target.closest('button');if(!b)return;APP.mapK=b.dataset.v;paint();};
+  svg.addEventListener('pointermove',e=>{const g=e.target.closest('.um');if(!g){tip.hidden=true;return;}const x=MAPM.find(q=>q.k===APP.mapK),m=APP.data.metros[g.dataset.s],r=box.getBoundingClientRect();
+    tip.innerHTML=`<b>${esc(m.short)}</b>`+x.rows(m).map(([l,v])=>`<br>${l}: <b>${v}</b>`).join('');tip.style.left=Math.max(130,Math.min(e.clientX-r.left,r.width-130))+'px';tip.style.top=(e.clientY-r.top)+'px';tip.hidden=false;});
+  svg.addEventListener('pointerleave',()=>{tip.hidden=true;});
+  svg.addEventListener('click',e=>{const g=e.target.closest('.um');if(!g)return;location.hash=H(APP.mapK,g.dataset.s).replace(/^#/,'');});
+  paint();};
+
+function miniBars(rows,max){const W=220,x0=0;let s='';rows.forEach(([l,v,c,lab],i)=>{const y=13+i*40,w=Math.max(3,v/max*150);s+=`<text x="${x0}" y="${y-5}" style="font-size:10.5px">${l}</text><rect x="${x0}" y="${y}" width="${w.toFixed(1)}" height="16" fill="${css(c)}"/><text x="${(x0+w+6).toFixed(1)}" y="${y+12.5}" class="val" style="font-size:13px">${lab}</text>`;});
+  return `<svg viewBox="0 0 ${W} ${rows.length*40-6}" role="img" aria-hidden="true">${s}</svg>`;}
+function miniShare(src){const W=220;let x=0,s='';TIERS.forEach(([t,l,c])=>{const w=(src[t]||0)/100*W;s+=`<rect x="${x.toFixed(1)}" y="4" width="${Math.max(0,w-1).toFixed(1)}" height="20" fill="${css(c)}"/>`;if(w>30)s+=`<text x="${(x+w/2).toFixed(1)}" y="18" text-anchor="middle" style="font-size:11px;font-weight:800;fill:${t==='rural'?css('--ink'):'#fff'}">${Math.round(src[t])}%</text>`;x+=w;});
+  s+=`<text x="0" y="40" style="font-size:10.5px">urban</text><text x="${W/2}" y="40" text-anchor="middle" style="font-size:10.5px">suburban</text><text x="${W}" y="40" text-anchor="end" style="font-size:10.5px">rural</text>`;
+  return `<svg viewBox="0 0 ${W} 44" role="img" aria-hidden="true">${s}</svg>`;}
+/* ---------- CRASHES COST MORE THAN CONGESTION: congestion, then density ---------- */
+async function pageCrashesAll(){const a=await pageCrashes(),b=await pageDensity();
+  return {...a,main:a.main+invite(W('density-headline'),W('density-story'))+b.main+mlink('crashes')};}
+/* ---------- CRASHES AND CONGESTION ---------- */
+async function pageCrashes(){
+  const d=M(),N=NAT(),c=d.cong,x=d.deaths;const cg=c?c.cost/1000:null,r=c?x.cost24/cg:null;
+  const weird=r!=null&&r<1;
+  const kpis=[['Cost of traffic crashes, 2024',bil(x.cost24),'all crashes, in a year'],['Cost of congestion, 2024',c?bil(cg):NA,'delay and wasted fuel, in a year'],['People killed in traffic crashes, 2024',fmt(x.d24),`${x.r24.toFixed(1)} per 100,000 residents · U.S. ${N.dr24.toFixed(1)}`]];
+  const story=weird?''
+    :lede('crashes-passage');
+  const how=lede('crashes-cost-line')+hint('crashes-san-francisco');
+  const main=`
+  ${panel(r==null?'No congestion estimate for this region':W(r>=1?'crashes-title-more':'crashes-title-less'),null,
+   `${story}${how}<div class="grid2 even"><div class="sub"><h3>What each costs the region in a year</h3>
+      <div class="small-chart"><svg id="costcompare" style="max-width:560px" viewBox="0 0 400 120" role="img" aria-label="Crash cost compared with congestion cost"></svg></div><div data-after="costs"></div></div>
+    <div class="sub"><h3>People killed in traffic crashes</h3>
+      <table class="compare"><tr><th></th><th>2014</th><th>2024</th></tr>
+       <tr><td>People killed</td><td>${fmt(x.d14)}</td><td>${fmt(x.d24)}</td></tr>
+       <tr><td>Per 100,000 residents</td><td>${x.r14.toFixed(1)}</td><td>${x.r24.toFixed(1)}</td></tr>
+       <tr class="us"><td>United States, per 100,000</td><td>${N.dr14.toFixed(1)}</td><td>${N.dr24.toFixed(1)}</td></tr>
+       <tr><td>Cost of all crashes</td><td>${bil(x.cost14)}</td><td>${bil(x.cost24)}</td></tr>
+       ${c?`<tr><td>Cost of congestion</td><td>${NA}</td><td>${bil(cg)}</td></tr>`:''}
+      </table></div></div>`,
+   'NHTSA FARS 2014 and 2024 · NHTSA Traffic Safety Facts 2024 · National Safety Council · Texas A&amp;M Transportation Institute')}
+  ${panel(W('crashes-each-title'),W('crashes-each-line'),
+   `<div class="legend"><span><i class="sq" style="background:var(--problem)"></i>Traffic crashes</span><span><i class="sq" style="background:var(--second)"></i>Congestion</span></div>
+    <div class="chart" id="db-cost"></div><div data-after="dbcost"></div>`,
+   'NHTSA FARS 2024 · NHTSA Traffic Safety Facts 2024 · National Safety Council · TTI 2025 Urban Mobility Report · Calculations by Farm&amp;City')}
+  ${panel(W('crashes-rate-title'),W('crashes-rate-line'),
+   `<div class="legend"><span><i class="ring"></i>2014</span><span><i class="dot" style="background:var(--problem)"></i>2024, rate rose</span><span><i class="dot" style="background:var(--good)"></i>2024, rate fell</span><span><i class="dash"></i>United States, 2024</span></div>
+    <div class="chart" id="db-deaths"></div><div data-after="dbdeaths"></div>`,
+   'NHTSA FARS 2014 and 2024 · Census ACS population · Calculations by Farm&amp;City')}`;
+  return {title:WT('crashes-headline'),kpis,main};
+}
+
+/* ---------- CRASHES AND DENSITY: the doubling chart and the one crash map ---------- */
+const CM_WHAT=[['All crashes','all'],['Drinking','drink'],['Speeding','speed']];
+const CM_BREAKS={home:[[8,12,16,22,30,45],[2,3,4,6,8,12],[2,3,4,6,8,12]],crash:[[1,3,6,10,15,25],[1,2,3,5,7,10],[1,2,3,5,7,10]]};
+const CM_COL=['--z1','--z2','--z3','--z4','--z5','--z6','--z7'];
+function cmValue(z){const k=APP.cmWhat;if(!z.c)return null;if(APP.cmView==='crash')return z.c[k];if(!z.res||z.res<1000)return null;return z.c[3+k]/z.res/5*1e5;}
+function cmFill(z){const v=cmValue(z);if(v==null)return css('--z0');const B=CM_BREAKS[APP.cmView][APP.cmWhat];let i=0;while(i<B.length&&v>=B[i])i++;return css(CM_COL[i]);}
+function cmTip(z){const k=APP.cmWhat,w=['','with a drinking driver','with a speeding driver'][k],wd=['','recorded as drinking','recorded as speeding'][k];
+  if(!z.c)return `<b>ZIP ${z.z}</b><br>No counts`;
+  return APP.cmView==='crash'?`<b>ZIP ${z.z}</b><br><b>${fmt(z.c[k])}</b> fatal ${pl(z.c[k],'crash','crashes')} ${w} happened here, 2020 to 2024`
+    :`<b>ZIP ${z.z}</b> · ${fmt(z.res)} residents<br><b>${fmt(z.c[3+k])}</b> ${pl(z.c[3+k],'driver')} in fatal crashes ${wd} live here${z.res>=1000?`<br><b>${(z.c[3+k]/z.res/5*1e5).toFixed(1)}</b> per 100,000 residents a year`:'<br>Under 1,000 residents, no rate'}`;}
+function cmLegend(){const B=CM_BREAKS[APP.cmView][APP.cmWhat];const crash=APP.cmView==='crash';
+  const lab=crash?['0',...B.slice(0,-1).map((b,i)=>B[i+1]-b>1?`${b}–${B[i+1]-1}`:`${b}`),B[B.length-1]+'+']:['under '+B[0],...B.slice(0,-1).map((b,i)=>`${b}–${B[i+1]}`),B[B.length-1]+'+'];
+  $('#cm-legend').innerHTML=`<div class="ramp" aria-hidden="true">${CM_COL.map(c=>`<div style="background:var(${c})"></div>`).join('')}</div><div class="ramp-l">${lab.map(l=>`<span>${l}</span>`).join('')}</div>
+   <div class="legend" style="margin-top:6px"><span>${crash?'Fatal crashes that happened in the ZIP code, 2020 to 2024 (a count)':'Drivers in fatal crashes who live in the ZIP code, per 100,000 residents a year'}</span>${crash?'':`<span><i class="sq" style="background:var(--z0)"></i>Under 1,000 residents</span>`}</div>`;}
+function cmSide(){const d=M(),z=d.cz,k=APP.cmWhat;const crash=APP.cmView==='crash';const tot=crash?z.crash:z.drv,part=crash?[z.crash,z.crash_drink,z.crash_speed][k]:[z.drv,z.drv_drink,z.drv_speed][k];
+  const h=crash?`<b>${fmt(z.crash)}</b> fatal crashes happened in the ${esc(RG(d))}’s ZIP codes from 2020 to 2024, whoever was driving.`:`<b>${fmt(z.drv)}</b> people who live in the ${esc(RG(d))} drove in a fatal crash from 2020 to 2024, wherever it happened.`;
+  const b=k?`<p class="text">${crash?`<b>${fmt(part)}</b> of those crashes (${Math.round(100*part/Math.max(1,tot))}%) involved a driver police recorded as ${k===1?'drinking':'speeding'}.`:`<b>${fmt(part)}</b> of those drivers (${Math.round(100*part/Math.max(1,tot))}%) were recorded by police as ${k===1?'drinking':'speeding'}.`}</p>`:'';
+  $('#cm-side').innerHTML=`<p class="text">${h}</p>${b}`;}
+function cmPick(z){if(!z.c){$('#cm-pick').innerHTML='';return;}const row=(l,a,b)=>`<tr><td>${l}</td><td>${fmt(a)}</td><td>${fmt(b)}</td></tr>`;
+  $('#cm-pick').innerHTML=`<h3>ZIP code ${z.z}</h3><p class="note">${fmt(z.res)} residents · ${fmt(z.dens)} people per square mile</p>
+   <table class="compare"><tr><th>2020 to 2024</th><th>Drivers who live here</th><th>Crashes that happened here</th></tr>${row('All fatal crashes',z.c[3],z.c[0])}${row('Drinking',z.c[4],z.c[1])}${row('Speeding',z.c[5],z.c[2])}</table>`;}
+async function pageDensity(){
+  const d=M(),geo=await loadGeo(d.slug),f=d.dbl,P=POOL().dbl,z=d.cz;
+  const kpis=[['Each doubling of density',f?(f.kind==='flat'?'no clear relationship':signNum(f.b,1)):NA,f?'drivers in fatal crashes per 100,000 residents a year':'not enough ZIP codes to draw a line',f&&f.kind==='flat'?'text':''],
+    ['Residents who drove in a fatal crash',fmt(z.drv),'2020 to 2024, wherever the crash happened'],['Fatal crashes that happened here',fmt(z.crash),'2020 to 2024, whoever was driving']];
+  const main=`
+  ${panel(f?W({falls:'density-title-fewer',rises:'density-title-more'}[f.kind]||'density-title-unclear'):'Drivers in fatal crashes, by how dense their home ZIP code is',
+    P?W('density-line'):'',
+   `<div class="grid2"><div><div class="chart" id="dblchart"></div><div data-after="dblchart"></div>
+      <div class="legend"><span><i class="dot" style="background:var(--second);opacity:.55"></i>One ZIP code, sized by residents</span><span><i class="dash" style="border-top-style:solid;border-color:var(--ink)"></i>The line that fits them best</span></div></div>
+    <div class="sub"><h3>How to read it</h3>${W('density-howto')}</div></div>`,
+   'NHTSA FARS 2020 to 2024, driver home ZIP code · Census ACS 2019–23 · Calculations by Farm&amp;City')}
+  ${panel(W('crash-map-title'),null,
+   `<div class="ctl"><span class="seg" id="cm-view" role="group" aria-label="Map view"><button type="button" data-v="home" aria-pressed="${APP.cmView==='home'}">${W('crash-map-home')}</button><button type="button" data-v="crash" aria-pressed="${APP.cmView==='crash'}">${W('crash-map-happens')}</button></span>
+     <span class="seg" id="cm-what" role="group" aria-label="Which crashes">${CM_WHAT.map(([l],i)=>`<button type="button" data-v="${i}" aria-pressed="${APP.cmWhat===i}">${l}</button>`).join('')}</span></div>
+    <div class="grid2"><div>
+      <div class="mapbox" id="crashmap"><div class="empty">Loading the map…</div></div>
+      <div id="cm-legend"></div>
+      <p class="maphint">Hover a ZIP code for its numbers; click it to keep them on the right. Drag to pan. Zoom with the buttons, a pinch or a double click; streets appear as you zoom in.</p>
+      <div data-after="crashmap"></div></div>
+    <div class="sub"><div id="cm-side"></div><div id="cm-pick" class="pick-box"></div></div></div>`,
+   'NHTSA FARS 2020 to 2024 · Census ACS 2019–23 ZIP code population · Census TIGERweb · FHWA HPMS streets')}`;
+  return {title:WT('density-headline'),kpis,main};
+}
+AFTER.crashmap=()=>{const d=M(),geo=APP.geo[d.slug];const ctl=drawMap($('#crashmap'),geo,d,{layer:'zips',items:geo.zips,fill:cmFill,tip:cmTip,pick:cmPick,aria:'Fatal crashes by ZIP code'});
+  const upd=()=>{if(ctl)ctl.recolor(cmFill,cmTip);cmLegend();cmSide();};
+  segBind('#cm-view',v=>{APP.cmView=v;upd();});segBind('#cm-what',v=>{APP.cmWhat=+v;upd();});cmLegend();cmSide();};
+AFTER.dblchart=()=>{const d=M(),geo=APP.geo[d.slug],f=d.dbl,el=$('#dblchart');const Z=geo.zips.filter(z=>z.res>=1000&&z.dens>0&&z.rate!=null);
+  if(!Z.length){el.innerHTML='<p class="note">No ZIP codes with enough residents to chart.</p>';return;}
+  const W=chartW(el),Hh=Math.round(Math.min(380,W*0.62)),L=44,R=14,T=14,B=44;const xs=Z.map(z=>Math.log2(z.dens));const xa=Math.floor(Math.min(...xs)),xb=Math.ceil(Math.max(...xs));
+  const ys=Z.map(z=>z.rate).sort((a,b)=>a-b);const ymax=Math.max(20,Math.min(ys[ys.length-1],ys[Math.floor(ys.length*0.97)]*1.25))*1.05;
+  const X=x=>L+(x-xa)/(xb-xa)*(W-L-R),Y=y=>T+(1-Math.min(y,ymax)/ymax)*(Hh-T-B);
+  let s=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Drivers in fatal crashes per 100,000 residents against density, by ZIP code, ${esc(d.short)}">`;
+  const st=ymax>80?20:ymax>40?10:5;for(let v=0;v<=ymax;v+=st)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--line')}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  for(let x=xa;x<=xb;x++)s+=`<line x1="${X(x)}" x2="${X(x)}" y1="${Hh-B}" y2="${Hh-B+4}" stroke="${css('--grid')}"/>`;
+  for(const v of [1,10,100,1000,10000,100000]){const x=Math.log2(v);if(x<xa-0.01||x>xb+0.01)continue;s+=`<line x1="${X(x)}" x2="${X(x)}" y1="${T}" y2="${Hh-B+8}" stroke="${css('--line')}"/><text x="${X(x)}" y="${Hh-B+21}" text-anchor="middle">${fmt(v)}</text>`;}
+  s+=`<text x="${(L+W-R)/2}" y="${Hh-6}" text-anchor="middle">People per square mile in the ZIP code (each small tick is a doubling)</text><text x="12" y="${T+4}" transform="rotate(-90 12 ${T+4})" text-anchor="end">Drivers per 100,000 residents a year</text>`;
+  Z.forEach((z,i)=>{s+=`<circle class="zd" data-i="${i}" cx="${X(Math.log2(z.dens)).toFixed(1)}" cy="${Y(z.rate).toFixed(1)}" r="${Math.max(2.5,Math.sqrt(z.res)/26).toFixed(1)}" fill="${css('--second')}" fill-opacity=".45" stroke="${css('--second')}" stroke-width=".8"/>`;});
+  if(f){const x1=Math.min(...xs),x2=Math.max(...xs);s+=`<line x1="${X(x1)}" x2="${X(x2)}" y1="${Y(Math.max(0,f.a+f.b*x1))}" y2="${Y(Math.max(0,f.a+f.b*x2))}" stroke="${css('--ink')}" stroke-width="2.5" stroke-linecap="round"/>`;}
+  el.innerHTML=s+`</svg><div class="tip" hidden></div>`;const tip=el.querySelector('.tip');
+  el.querySelectorAll('.zd').forEach(c=>{c.addEventListener('pointermove',e=>{const z=Z[+c.dataset.i],b=el.getBoundingClientRect();tip.innerHTML=`<b>ZIP ${z.z}</b><br>${fmt(z.dens)} people per sq mi · ${fmt(z.res)} residents<br>${z.rate.toFixed(1)} drivers in fatal crashes per 100,000 a year`;tip.style.left=Math.min(e.clientX-b.left,b.width-230)+'px';tip.style.top=(e.clientY-b.top)+'px';tip.hidden=false;});c.addEventListener('pointerleave',()=>tip.hidden=true);});};
+/* ---------- NIMBYHOODS AND YIMBYHOODS, and all 14 types ---------- */
+const TYPES=[['','--problem',''],['','--good',''],['','#E8823A',''],['','#413E41',''],['','#7FA9D9',''],['','#7E2A16',''],['','#EFC63A',''],['','#F3E37A',''],['','#C4EBDB',''],['','#B9D6D8',''],['','#F9D9CD',''],['','#D9C8D8',''],['','#CFCAC3',''],['','#EFEDE7',''],['','--panel','']];   // names and meanings come from the words
+const tcol=i=>{const c=TYPES[i][1];return c[0]==='#'?c:css(c);};
+const tnum=g=>{const c=g.slice(5);return parseInt(c.slice(0,4),10)+(c.slice(4)!=='00'?'.'+c.slice(4):'');};
+const tractName=t=>{const n=t.g.map(tnum);return `${t.co?esc(t.co)+' County, ':''}${n.length===1?'tract '+n[0]:'tracts '+(n.length>4?n.slice(0,3).join(', ')+` and ${n.length-3} more`:n.slice(0,-1).join(', ')+' and '+n[n.length-1])}`;};
+const arrow=(a,b,f)=>a==null||b==null?NA:`${(f||fmt)(a)} → ${(f||fmt)(b)}`;
+const pchg=(a,b)=>a&&b!=null?` (${signNum((b/a-1)*100,0)}%)`:'';
+async function loadTypes(slug){if(APP.types[slug])return APP.types[slug];const r=await fetch(`data/types/${slug}.json`);if(!r.ok)throw new Error('map file missing');const co={};for(const c of APP.data.metros[slug].counties)co[c.fips]=c.name;
+  return APP.types[slug]=(await r.json()).map(([k,g,u14,u24,q14,q24,p14,p24,c14,c24,P])=>{g=g.split(' ');return {k,g,co:co[g[0].slice(0,5)],u14,u24,q14,q24,p14,p24,c14,c24,P};});}
+function placePick(t){const k=t.k,own=k<2&&(APP._places||[]).find(x=>x.g[0]===t.g[0])||t;
+  $('#np-pick').innerHTML=`<h3><i class="k" style="display:inline-block;width:11px;height:11px;margin-right:7px;outline:1px solid var(--grid);background:${tcol(k)}"></i>${TYPES[k][0]}: ${tractName(t)}</h3>${APP.ntMode==='all'?`<p class="note">${TYPES[k][2]}</p>`:''}
+   <table class="compare"><tr><th></th><th>2010–14 → 2020–24</th></tr>
+    <tr><td>Homes</td><td>${arrow(t.u14,t.u24)}${pchg(t.u14,t.u24)}</td></tr>
+    <tr><td>People</td><td>${arrow(t.q14,t.q24)}${pchg(t.q14,t.q24)}</td></tr>
+    <tr><td>People in poverty</td><td>${arrow(t.p14,t.p24)}</td></tr>
+    <tr><td>What residents pay for housing a month</td><td>${arrow(t.c14,t.c24,money)}</td></tr>
+    ${own.ht!=null?`<tr><td>Living there now: housing + transportation</td><td>${own.h.toFixed(0)}% + ${own.t.toFixed(0)}% = <b>${own.ht.toFixed(0)}%</b> of the region’s typical income</td></tr>`:''}
+   </table>`;
+  document.querySelectorAll('#np-table tr').forEach(r=>r.classList.toggle('on',r.dataset.g===t.g[0]));}
+async function pageNeighborhoods(){
+  const d=M(),geo=await loadGeo(d.slug),n=d.nimby,y=d.yimby,B=d.burden;
+  const kpis=B?[['Housing cost in the region',pct(B.a.s24,0),'of the typical household income, 2020–24'],['Ten years earlier',pct(B.a.s14,0),'of the typical household income, 2010–14'],['What residents pay a month',money(B.a.cost24),'median housing cost, renters and owners, 2020–24']]:[];
+  const items=geo.ntracts.map(t=>({k:0,...t})).concat(geo.ytracts.map(t=>({k:1,...t})));APP._places=items;
+  const rows=items.map(t=>`<tr data-g="${t.g[0]}"><td><i class="k" style="background:${tcol(t.k)}"></i>${tractName(t)}</td><td>${signNum((t.u24/t.u14-1)*100,0)}%</td><td>${fmt(t.p14)} → ${fmt(t.p24)}</td><td>${signMoney(t.dc)}</td><td>${t.ht!=null?t.ht.toFixed(0)+'%':NA}</td></tr>`).join('');
+  const main=`
+  ${panel('<span id="nt-h"></span>','<span id="nt-lede"></span>',
+   `<div class="ctl"><span class="seg" id="nt-seg" role="group" aria-label="What the map shows"><button type="button" data-v="two" aria-pressed="${APP.ntMode!=='all'}">${W('neighborhoods-two-title')}</button><button type="button" data-v="all" aria-pressed="${APP.ntMode==='all'}">${W('neighborhoods-all-button')}</button></span></div>
+    <div class="grid2"><div>
+      <div class="mapbox" id="tractmap"><div class="empty">Loading the map…</div></div>
+      <div id="nt-legend"></div>
+      <p class="maphint" id="nt-hint"></p>
+      <div data-after="tractmap"></div></div>
+    <div class="sub"><div id="np-pick" class="pick-box" style="margin-top:0"></div>
+      ${(n.ht||y.ht)?`<h3 class="pad">${W('neighborhoods-cost-title')}</h3>
+      <table class="compare"><tr><th></th><th>Housing</th><th>Transportation</th><th>Together</th></tr>
+       <tr class="us"><td>Whole region</td><td>${pct(d.ht.all.h,0)}</td><td>${pct(d.ht.all.t,0)}</td><td>${pct(d.ht.all.ht,0)}</td></tr>
+       ${n.ht?`<tr><td>${pl(n.ht.n,'The nimbyhood','Nimbyhoods')}</td><td>${pct(n.ht.h,0)}</td><td>${pct(n.ht.t,0)}</td><td><b>${pct(n.ht.ht,0)}</b></td></tr>`:''}
+       ${y.ht?`<tr><td>${pl(y.ht.n,'The yimbyhood','Yimbyhoods')}</td><td>${pct(y.ht.h,0)}</td><td>${pct(y.ht.t,0)}</td><td><b>${pct(y.ht.ht,0)}</b></td></tr>`:''}
+      </table><p class="note" style="margin-top:6px">Share of the region’s typical household income.</p>`:''}
+    </div></div>
+    ${items.length?`<h3 class="pad" style="font-family:var(--f-body);font-size:15.5px">${W('neighborhoods-list-title')}</h3><div class="scrolly"><table class="places" id="np-table"><tr><th>Place</th><th>Homes, 2010–14 to 2020–24</th><th>People in poverty</th><th>Change in monthly housing cost</th><th>Housing + transportation now</th></tr>${rows}</table></div>`:''}`,
+   'Census ACS 2010–14 and 2020–24 · 2010 and 2020 Census · CNT H+T Index 2022 · NLCD 2011 and 2021 · Census TIGERweb · FHWA HPMS streets')}
+  ${invite(W('neighborhoods-closing'))}
+  ${panel('<span id="dbn-h">Housing cost as a share of regional income</span>',`<span id="dbn-note"></span>`,
+   `<div><span class="seg" id="dbn-seg" role="group" aria-label="Measure"><button type="button" data-v="i" aria-pressed="${APP.dbn==='i'}">Share of regional income</button><button type="button" data-v="d" aria-pressed="${APP.dbn==='d'}">Dollars</button></span></div>
+    <div class="legend"><span><i class="dot" style="background:var(--grid)"></i><span id="dbn-grey">Whole region</span></span><span><i class="dot" style="background:var(--problem)"></i>Nimbyhoods</span><span><i class="dot" style="background:var(--good)"></i>Yimbyhoods</span></div>
+    <div class="chart" id="db-nimby"></div><div data-after="dbnimby"></div>`,
+   'Census ACS 5-year 2010–14 and 2020–24 · Calculations by Farm&amp;City · Tap a row to switch regions')}
+  ${mlink('neighborhoods')}`;
+  return {title:WT('neighborhoods-headline'),kpis,main};
+}
+AFTER.tractmap=()=>{const d=M(),g=APP.geo[d.slug],places=APP._places||[],any=places.length>0;let ctl=null,view=null,shown=null;
+  const none=!any?`No place in the ${esc(RG(d))} meets either rule.`:'';
+  const two=()=>{$('#nt-h').textContent=WT('neighborhoods-two-title');
+    $('#nt-lede').className='two';$('#nt-lede').innerHTML=`${W('neighborhoods-two-line')} ${none}${d.yimby.unchecked?` Yimbyhoods cannot be checked in ${esc(d.short)}.`:''}`;
+    $('#nt-legend').innerHTML=`<div class="legend"><span><i class="sq" style="background:var(--problem)"></i>Nimbyhood</span><span><i class="sq" style="background:var(--good)"></i>Yimbyhood</span></div>`;
+    $('#nt-hint').textContent=(any?'The map opens zoomed in on the places; the ↺ button shows the whole region. Tap a place for its numbers. ':'')+'Drag to pan. Zoom with the buttons, a pinch or a double click; streets appear as you zoom in.';
+    shown=places;ctl=drawMap($('#tractmap'),g,d,{layer:'tracts',items:places,fill:t=>tcol(t.k),aria:'Nimbyhoods and yimbyhoods',pick:placePick,fit:true,view,
+     tip:t=>`<b>${TYPES[t.k][0]}</b> · ${tractName(t)}<br>Housing cost ${signMoney(t.dc)} a month · people in poverty ${fmt(t.p14)} → ${fmt(t.p24)}`});};
+  const all=async()=>{$('#nt-h').textContent=WT('neighborhoods-all-title');
+    $('#nt-lede').className='';$('#nt-lede').innerHTML=W('neighborhoods-all-line');
+    const li=i=>`<span><i class="sq" style="background:${tcol(i)}"></i>${TYPES[i][0]}</span>`;
+    $('#nt-legend').innerHTML=`<div class="tleg">${[0,1,2,3,4,5,6,7].map(li).join('')}<span class="h">Everything else</span>${[8,9,10,11,12,13,14].map(li).join('')}</div>`;
+    $('#nt-hint').textContent=(any?'The ↺ button shows the whole region. ':'')+'Tap a tract for its type and numbers. Drag to pan. Zoom with the buttons, a pinch or a double click; streets appear as you zoom in.';
+    if(!APP.types[d.slug])$('#tractmap').innerHTML='<div class="empty">Loading every tract…</div>';
+    let T;try{T=await loadTypes(d.slug);}catch(e){$('#tractmap').innerHTML='<div class="empty">The map of all types did not load. Reload to try again.</div>';return;}
+    if(APP.ntMode!=='all'||M()!==d||!$('#tractmap'))return;
+    shown=T;ctl=drawMap($('#tractmap'),g,d,{layer:'types',items:T,fill:t=>tcol(t.k),aria:'Every census tract by type of change',pick:placePick,view,
+     tip:t=>`<b>${TYPES[t.k][0]}</b> · ${tractName(t)}<br>Homes ${arrow(t.u14,t.u24)} · people ${arrow(t.q14,t.q24)}`});};
+  const draw=()=>APP.ntMode==='all'?all():two();
+  segBind('#nt-seg',v=>{if(ctl)view=ctl.view();$('#np-pick').innerHTML='';document.querySelectorAll('#np-table tr.on').forEach(r=>r.classList.remove('on'));APP.ntMode=v;draw();});draw();
+  const tb=$('#np-table');if(tb)tb.addEventListener('click',e=>{const r=e.target.closest('tr[data-g]');if(!r||!ctl||!shown)return;const i=shown.findIndex(t=>t.g.includes(r.dataset.g));if(i>=0)ctl.select(i);});};
+
+AFTER.dbnimby=()=>{segBind('#dbn-seg',v=>{APP.dbn=v;drawNimbyCompare();});drawNimbyCompare();};
+function drawNimbyCompare(){const A=allM();const narrow=chartW($('#db-nimby'))<560;const lab=v=>esc(clipLab(v.short,narrow));const ticksStep=step=>(lo,hi)=>{const out=[];for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)out.push(v);return out;};let rows;
+  if(APP.dbn==='i'){const pt=n=>(n<0?'−':'+')+Math.abs(n).toFixed(1);rows=A.filter(v=>v.burden).map(v=>{const b=v.burden;return {k:v.slug,label:lab(v),name:v.short,a:b.a.chg,b:b.n?b.n.chg:b.a.chg,nb:!b.n,c:b.y?b.y.chg:null,tag:b.n?pt(b.n.chg):'',tagL:b.y?pt(b.y.chg):null,tagM:pt(b.a.chg)};}).sort((x,y)=>y.a-x.a);
+    $('#dbn-h').textContent=WT('neighborhoods-share-title');$('#dbn-grey').textContent='Whole region';
+    $('#dbn-note').innerHTML=W('neighborhoods-share-line');
+    tripleRows($('#db-nimby'),rows,{fmt:v=>(v>0?'+':v<0?'−':'')+Math.abs(v),ticks:ticksStep(innerWidth<600?4:2),aria:'Housing cost as a share of regional income, change by metro',tipText:r=>`<b>${esc(r.name)}</b><br>Region ${r.tagM} pts · nimbyhoods ${r.tag||NA} · yimbyhoods ${r.tagL||NA}`});}
+  else{rows=A.map(v=>({k:v.slug,label:lab(v),name:v.short,a:v.nimby.metro_cost_chg,b:v.nimby.tracts?v.nimby.cost_up:v.nimby.metro_cost_chg,nb:!v.nimby.tracts,c:v.yimby.tracts?v.yimby.cost_chg:null,tag:v.nimby.tracts?signMoney(v.nimby.cost_up):'',tagL:v.yimby.tracts?signMoney(v.yimby.cost_chg):null,tagM:signMoney(v.nimby.metro_cost_chg)})).sort((x,y)=>y.a-x.a);
+    $('#dbn-h').textContent=WT('neighborhoods-dollars-title');$('#dbn-grey').textContent='All of the region’s tracts';
+    $('#dbn-note').innerHTML=W('neighborhoods-dollars-line');
+    tripleRows($('#db-nimby'),rows,{fmt:v=>(v<0?'−$':'$')+Math.abs(v),ticks:ticksStep(innerWidth<600?200:100),aria:'Housing cost change in dollars by metro',tipText:r=>`<b>${esc(r.name)}</b><br>All tracts ${r.tagM} · nimbyhoods ${r.tag||NA} · yimbyhoods ${r.tagL||NA} a month`});}}
+
+/* ---------- FUTURES: growth pattern by investment, for the regions modeled so far ---------- */
+const FUT={"austin":{"yr":2045,"pop":"4.7","mpo":"CAMPO","today":[-0.16,7400,285],"pk":["CAMPO’s major road projects and light rail phase 1","Nothing added","More rail and rapid bus, and safe streets"],"rows":[["Growth where CAMPO forecasts it",[[0.08,12200,544],[0.07,11300,527],[0.43,13700,425]]],["Everywhere grows the same",[[0.35,15000,507],[0.32,13900,499],[0.67,17100,403]]],["Equitable transit-oriented development",[[0.76,31600,460],[0.73,28600,457],[1.06,36700,371]]]]},"dallas":{"yr":2050,"pop":"12.3","mpo":"NCTCOG","today":[-0.13,6100,839],"pk":["NCTCOG’s road plan","Nothing added","Frequent transit, safe streets and basic roads"],"rows":[["Growth where NCTCOG forecasts it",[[-0.25,6500,1246],[-0.28,6500,1195],[0.14,7000,988]]],["Everywhere grows the same",[[0.33,9100,1187],[0.29,9100,1132],[0.71,9800,940]]],["Equitable transit-oriented development",[[0.91,12500,1143],[0.9,12500,1091],[1.31,13400,909]]]]}};
+const quote=t=>!t?'':`<div class="quote"><p>${t}</p></div>`;
+function futCell(c){const t=Math.max(0,Math.min(1,(c[0]+.3)/1.65)),a=[227,244,236],z=[0,78,48],k=a.map((x,i)=>Math.round(x+(z[i]-x)*t)),L=k.map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4;}),lum=.2126*L[0]+.7152*L[1]+.0722*L[2];
+  return `<td style="background:rgb(${k});color:${1.05/(lum+.05)>(lum+.05)/.06?'#FFFFFF':'#1C1B1C'}"><b>${signNum(c[0],2)}</b><span>${fmt(c[1])} jobs by transit</span><span>${fmt(c[2])} deaths a year</span></td>`;}
+function futPanel(d){const f=FUT[d.slug];if(!f)return '';
+  return panel(W('access-futures-title'),W('access-futures-line',{'future year':f.yr}),
+   `<table class="fut"><thead><tr>${f.pk.map(p=>`<th scope="col">${p}</th>`).join('')}</tr></thead>${f.rows.map(([g,c])=>`<tbody><tr><th class="g" colspan="3" scope="rowgroup">${g}</th></tr><tr>${c.map(futCell).join('')}</tr></tbody>`).join('')}</table>
+    <p class="note" style="margin-top:12px">${W('access-futures-note',{'score today':signNum(f.today[0],2),'jobs today':fmt(f.today[1]),'deaths today':fmt(f.today[2]),'future people':f.pop+' million'})}</p>`,
+   `${f.mpo} ${f.yr} growth forecast · R5 and AequilibraE models · LEHD LODES 2022 · NHTSA FARS 2019 to 2024 · Calculations by Farm&amp;City`);}
+/* ---------- ACCESS AND LIFESTYLE: three kinds of places, the cost map and the access score ---------- */
+const TDEF={urban:'3,800 or more people per square mile',suburban:'1,000 to 3,800 people per square mile',rural:'under 1,000 people per square mile'};
+const ACB=[[-3,'--z6','under −3'],[-2,'--z5','−3 to −2'],[-1,'--z4','−2 to −1'],[1,'--z2','−1 to +1'],[2,'--a3','+1 to +2'],[3,'--a2','+2 to +3'],[1e9,'--a1','over +3']];
+const acRamp=v=>v==null?'--z0':ACB.find(b=>v<b[0])[1];
+const ACT=[['auto','Jobs by car',1,0],['transit','Jobs by transit',1,0],['bike','Jobs by bicycle',1,0],['walk','Jobs on foot',1,0],['housing','Housing cost',-1,1],['transport','Transportation cost',-1,1],['crash_driver','Crashes as a driver',-1,1],['crash_near','Crashes near home',-1,1]];
+function accOf(b){const A=APP.acc[APP.metro];return A&&A.bg[b.id]||null;}
+function htFill(b){return css(APP.htView==='acc'?acRamp((accOf(b)||[])[0]):htRamp(b.ht));}
+function htTip(b){const a=accOf(b);return APP.htView==='acc'?(a&&a[0]!=null?`Access score <b>${signNum(a[0],1)}</b><br>0 is typical for the region`:'No access score here'):(b.ht!=null?`Housing + transportation: <b>${b.ht}%</b> of the typical income<br>${cap(b.tier||'')}${b.d!=null?`, ${fmt(b.d)} people per sq mi`:''}`:'No cost estimate here');}
+function htLegend(){const acc=APP.htView==='acc';const B=acc?ACB:HTB;
+  $('#ht-legend').innerHTML=`<div class="ramp" aria-hidden="true">${B.map(b=>`<div style="background:var(${b[1]})"></div>`).join('')}</div><div class="ramp-l">${B.map(b=>`<span>${b[2]}</span>`).join('')}</div>
+   <div class="legend" style="margin-top:6px"><span>${acc?'Experimental access score: 0 is the region’s typical neighborhood, not a standard of good access; higher means more within reach for less':'Housing plus transportation cost, as a share of the region’s typical household income'}</span><span><i class="sq" style="background:var(--z0)"></i>${acc?'No score':'No estimate'}</span></div>`;}
+function htPick(b){const d=M(),A=APP.acc[d.slug],a=accOf(b);const co=((d.counties||[]).find(c=>c.fips===b.id.slice(0,5))||{name:''}).name;
+  let h=`<h3>${co?esc(co)+' County, ':''}tract ${parseInt(b.id.slice(5,9),10)}${b.id.slice(9,11)!=='00'?'.'+b.id.slice(9,11):''}, block group ${b.id.slice(11)}</h3><p class="note">${cap(b.tier||'no density')}${b.d!=null?` · ${fmt(b.d)} people per square mile`:''}${b.hh!=null?` · ${fmt(b.hh)} households`:''}</p>`;
+  h+=b.ht!=null?`<table class="compare"><tr><th>Share of the region’s typical income</th><th></th></tr><tr><td>Housing</td><td>${b.h}%</td></tr><tr><td>Transportation</td><td>${b.t}%</td></tr><tr class="sum"><td>Together</td><td>${b.ht}%</td></tr></table>`:'<p class="note">No cost estimate for this block group.</p>';
+  if(A&&APP.htView==='acc'){if(a){const med=A.medians;let sum=0,rows='';ACT.forEach(([k,l,sg,mon],i)=>{const x=a[2+i],m=med[k];if(x==null||m==null){rows+=`<tr><td>${l}</td><td>${NA}</td><td>${mon?money(m):fmt(m)}</td><td></td></tr>`;return;}const r=(x+m)>0?(x-m)/(x+m):0;sum+=sg*r;rows+=`<tr><td>${l}</td><td>${mon?money(x):fmt(x)}</td><td>${mon?money(m):fmt(m)}</td><td class="${sg*r>0.005?'down':sg*r<-0.005?'up':'flat'}">${signNum(sg*r,2)}</td></tr>`;});
+      h+=`<h3 class="pad">Access score: ${a[0]!=null?signNum(a[0],1):'not scored (no crash numbers for this ZIP code)'}</h3><table class="compare"><tr><th></th><th>Here</th><th>Typical</th><th>Adds</th></tr>${rows}</table><p class="note" style="margin-top:6px">${a[10]!=null?fmt(a[10])+' resident workers. ':''}Jobs are those within 30 minutes; costs are dollars a year (crash costs per resident). Each line adds or takes away up to 1 point.</p>`;}
+    else h+=`<p class="note pad">No access score for this block group.</p>`;}
+  $('#ht-pick').innerHTML=h;}
+function qualifyText(d){const T=['urban','suburban','rural'].filter(t=>d.ht[t]&&d.ht[t].ht!=null&&(d.share[t]||0)>0.5);if(!T.length)return '';
+  const list=f=>T.map((t,i)=>f(t)).join(', ').replace(/, ([^,]*)$/,' and $1'),where=T.map((t,i)=>`${pct(d.ht[t].h,0)}${i?'':' of the typical household income'} in ${t} ${i?'ones':'neighborhoods'}`).join(', ').replace(/, ([^,]*)$/,' and $1');
+  const x={'housing shares':where,'shares with transportation':list(t=>`<b>${pct(d.ht[t].ht,0)}</b>`)};return W('cities-qualify')?`<p>${W('cities-qualify',x)}</p>`:'';}
+async function pageAccess(mode){const CIT=mode==='cities';
+  const d=M(),N=NAT(),ac=d.acc||{};const htm=await loadHT(d.slug);if(htm)await loadGeo(d.slug);const A=await loadAcc(d.slug);APP.htView=CIT?'ht':(A?'acc':'ht');
+  const kpis=[['Residents in urban neighborhoods',pct(d.share.urban,0),`United States ${pct(N.share.urban,0)}`],['Miles driven per person a year',fmt(d.vmt.all),`United States ${fmt(N.vmt)}`],
+    ['People in the region',big(d.pop_2024||d.pop),`#${d.rank_2024} of the 100 largest U.S. metros · ${d.counties.length} ${pl(d.counties.length,'county','counties')} in ${esc(d.states.join(', '))}`]];
+  const col=([t,l,c])=>{const h=d.ht[t],has=h&&h.ht!=null&&(d.share[t]||0)>0;return `<div class="col3" style="border-top-color:var(${c})"><h3>${l}</h3><div class="def">${TDEF[t]}</div>
+     <div class="stat"><b>${pct(d.share[t]||0,0)}</b><span>of the region’s residents</span></div>
+     <div class="stat"><b>${has?pct(h.ht,0):NA}</b><span>${has?`of the typical income for housing (${pct(h.h,0)}) plus transportation (${pct(h.t,0)})`:'no neighborhoods of this kind'}</span></div>
+     <div class="stat"><b>${d.vmt[t]?fmt(d.vmt[t]):NA}</b><span>miles driven per person a year</span></div>
+     <div class="stat"><b>${d.pov?pct(d.pov[t].share,0):NA}</b><span>of the region’s people in poverty${d.pov&&d.pov[t].rate!=null?` · ${pct(d.pov[t].rate,0)} of residents here are in poverty`:''}</span></div></div>`;};
+  const jobs=[['By car',ac.car!=null?fmt(ac.car):ac.mn!=null?fmt(ac.mn):NA,ac.car!=null?'':ac.mn!=null?'metro average, as the University of Minnesota publishes it':'Minnesota has car data for 12 states only'],['By transit',fmt(ac.transit),''],['By bicycle',ac.bike!=null?fmt(ac.bike):NA,ac.bike!=null?'':'not in the data for this state'],['On foot',fmt(ac.walk),'']];
+  const mapBox=side=>`<div class="grid2"><div>
+      <div class="mapbox" id="htmap"><div class="empty">Loading the map…</div></div>
+      <div id="ht-legend"></div>
+      <p class="maphint">Click a neighborhood for its numbers. Drag to pan. Zoom with the buttons, a pinch or a double click; streets appear as you zoom in.</p>
+      <div data-after="htmap"></div></div>
+    <div class="sub"><div id="ht-pick" class="pick-box" style="margin-top:0"></div>${side}</div></div>`;
+  const jobFacts=`<div class="facts">${jobs.map(([l,v,s])=>`<div class="fact"><span>${l}${s?`<br><span style="font-size:12px">${s}</span>`:''}</span><b>${v}</b></div>`).join('')}</div>`;
+  if(CIT){const main=`
+  ${htm?panel(W('cities-cost-title'),W('cities-cost-line'),
+    mapBox(`<h3 class="pad">Households by what living there costs</h3><div id="httiers"></div><div data-after="httiers"></div>`),
+   'CNT H+T Index 2022 · Census 2020 block groups'):''}
+  ${panel(W('cities-three-title'),W('cities-three-line'),
+   `<div class="cols3">${TIERS.map(col).join('')}</div>
+    <div class="qa"><h3>${W('cities-qualify-title')}</h3>${qualifyText(d)}</div>`,
+   'CNT H+T Index 2022, block groups · Census ACS 2020–24 tracts · Calculations by Farm&amp;City')}
+  ${invite(W('cities-invite'))}
+  ${panel(W('cities-miles-title'),W('cities-miles-line'),
+   `<div class="chart" id="db-vmt"></div><div data-after="dbvmt"></div>`,
+   'CNT H+T Index 2022 · Calculations by Farm&amp;City')}
+  ${invite(W('cities-closing'))}
+  ${mlink('cities')}`;
+    return {title:WT('cities-headline'),kpis,main};}
+  const mp=d.mpo||{};
+  const kpisA=[['Jobs within 30 minutes by transit',ac.transit!=null?fmt(ac.transit):NA,'for the region’s typical worker'],['On foot',ac.walk!=null?fmt(ac.walk):NA,'jobs within 30 minutes'],['By bicycle',ac.bike!=null?fmt(ac.bike):NA,ac.bike!=null?'jobs within 30 minutes':'not in the data for this state']];
+  const main=`
+  ${htm&&A?panel(W('access-reach-title'),W('access-reach-line'),
+    mapBox(`<h3 class="pad">${W('access-jobs-title')}</h3>${jobFacts}`),
+   'CNT H+T Index 2022 · University of Minnesota Accessibility Observatory 2024 · NHTSA FARS 2020 to 2024 · Census 2020 block groups')
+   :panel(W('access-jobs-title'),null,
+    `${jobFacts}<p class="note" style="margin-top:8px">${W('access-no-map')}</p>`,
+   'University of Minnesota Accessibility Observatory 2024')}
+  ${quote(W('access-quote-1'))}
+  ${futPanel(d)}
+  ${quote(W('access-quote-2'))}
+  ${invite(W('access-lesson'))}
+  ${panel(W('access-mpo-title'),`${W('access-mpo-line',{MPO:esc(mp.acronym||'The region’s MPO')})} See <a href="${H('intervene')}" data-page="intervene">${W('intervene-headline')}</a>.`,'',null)}
+  ${mlink('access')}`;
+  return {title:WT('access-headline'),kpis:kpisA,main};
+}
+AFTER.htmap=()=>{const d=M(),ht=APP.ht[d.slug];if(!ht)return;const ctl=drawMap($('#htmap'),APP.geo[d.slug],d,{layer:'bg',items:ht.bg,fill:htFill,tip:htTip,pick:htPick,aria:'Housing and transportation cost, and access score, by block group'});
+  segBind('#ht-view',v=>{APP.htView=APP.htPref=v;if(ctl)ctl.recolor(htFill,htTip);htLegend();});htLegend();};
+
+/* ---------- WALKING ---------- */
+async function pageWalking(){
+  const d=M(),N=NAT(),w=d.walk,ws=d.walk_series;
+  const chg=(a,b,u)=>{const c=b-a;return `<td class="${c>0.05?'down':c<-0.05?'up':'flat'}">${Math.abs(c)<0.05?'0.0':signNum(c)}${u}</td>`;};
+  const kpis=[['Commuters who walk, 2024',w?pct(w.c24):NA,w?`${pct(w.c14)} in 2014 · United States ${pct(N.c24)}`:''],['Walkers among all workers',w?pct(w.w24):NA,w?`${pct(w.w14)} in 2014 · United States ${pct(N.w24)}`:''],['Work from home, 2024',w?pct(w.wfh24):NA,w?`${pct(w.wfh14)} in 2014 · United States ${pct(N.wfh24)}`:'']];
+  const main=`
+  ${panel(w?W('walking-title'):'No walk-to-work numbers for this region',W('walking-passage'),
+   `<div class="grid2 even"><div class="sub"><h3>Walking to work, 2014 and 2024</h3>
+      ${w?`<table class="compare"><tr><th></th><th>2014</th><th>2024</th><th>Change</th></tr>
+       <tr><td>Share of people who commute</td><td>${pct(w.c14)}</td><td>${pct(w.c24)}</td>${chg(w.c14,w.c24,' pts')}</tr>
+       <tr><td>Share of all workers</td><td>${pct(w.w14)}</td><td>${pct(w.w24)}</td>${chg(w.w14,w.w24,' pts')}</tr>
+       <tr class="us"><td>United States, share of people who commute</td><td>${pct(N.c14)}</td><td>${pct(N.c24)}</td><td>${signNum(N.c24-N.c14)} pts</td></tr>
+       <tr class="us"><td>United States, share of all workers</td><td>${pct(N.w14)}</td><td>${pct(N.w24)}</td><td>${signNum(N.w24-N.w14)} pts</td></tr></table>
+       `:'<p class="note">The census has no walk-to-work table for this region.</p>'}</div>
+    <div class="sub"><h3>Working from home</h3>${W('walking-home')?`<p>${W('walking-home')}</p>`:''}
+      ${w?`<table class="compare"><tr><th></th><th>2014</th><th>2024</th></tr><tr><td>Work from home</td><td>${pct(w.wfh14)}</td><td>${pct(w.wfh24)}</td></tr><tr class="us"><td>United States</td><td>${pct(N.wfh14)}</td><td>${pct(N.wfh24)}</td></tr></table>`:''}</div></div>`,
+   'Census ACS, table B08301, 2014 and 2024 · Calculations by Farm&amp;City')}
+  ${ws?panel(W('walking-long-title'),W('walking-long-line'),
+   `<div class="chart" id="walkseries"></div>
+    <div class="legend"><span><i class="sq" style="background:var(--second)"></i>${esc(d.short)}</span><span><i class="sq" style="background:var(--grid)"></i>United States</span></div><div data-after="walkseries"></div>`,
+   'Census ACS 1-year B08301, 2006–2024 · CTPP 2000 county profiles · Calculations by Farm&amp;City'):''}
+  ${panel(W('walking-regions-title'),W('walking-regions-line'),
+   `<div class="legend"><span><i class="ring"></i>2014</span><span><i class="dot" style="background:var(--good)"></i>2024, share grew</span><span><i class="dot" style="background:var(--problem)"></i>2024, share fell</span><span><i class="dash"></i>United States, 2024</span></div>
+    <div class="chart" id="db-walk"></div><div data-after="dbwalk"></div>`,
+   'Census ACS B08301, walked ÷ (workers − worked from home) · Calculations by Farm&amp;City')}
+  ${mlink('walking')}`;
+  return {title:WT('walking-headline'),kpis,main};
+}
+
+/* ---------- WHO PAYS FOR ROADS: one method, by state ---------- */
+const UFV=o=>({now:o.c2[1],then:o.c2[0],fuel:o.c1[1],fees:o.c2[1]-o.c1[1]});
+async function pageRoads(){
+  const d=M(),U=APP.data.uf,US=U['United States (50 states)'];const sts=d.states.filter(s=>U[s]),miss=d.states.filter(s=>!U[s]);
+  const kp=sts.slice(0,3).map(s=>[`${s}: road spending covered by user fees, 2024`,Math.round(U[s].c2[1])+'%',`${Math.round(U[s].c2[0])}% in 2000`]);
+  if(kp.length<3)kp.push(['All 50 states, 2024',Math.round(US.c2[1])+'%',`${Math.round(US.c2[0])}% in 2000`]);
+  const say=s=>{const v=UFV(U[s]),n=Math.round(v.now),t=Math.round(v.then);return `<p class="lede">${W('roads-state',{state:esc(s),'share 2024':n+'%','share 2000':t+'%'})} ${n>=100?'':W('roads-rest')}</p>`;};
+  const main=`
+  ${panel(W('roads-fees-title'),null,
+   `${sts.map(say).join('')}
+    <div class="statebig">${sts.map(s=>{const v=UFV(U[s]);return `<div><span>${s}, 2024</span><b>${Math.round(v.now)}%</b><span>${Math.round(v.fuel)} points from fuel taxes and tolls, ${Math.round(v.fees)} from vehicle and driver fees · ${Math.round(v.then)}% in 2000</span></div>`;}).join('')}<div style="border-top-color:var(--grid)"><span>All 50 states, 2024</span><b>${Math.round(US.c2[1])}%</b><span>${Math.round(US.c2[0])}% in 2000</span></div></div>
+    ${miss.length?`<p class="note pad">${miss.join(' and ')} ${miss.length>1?'are':'is'} not in the state tables used here.</p>`:''}`,
+   'FHWA Highway Statistics 2000 and 2024 · Calculations by Farm&amp;City')}
+  ${panel(W('roads-chart-title'),`${W('roads-chart-line')} ${sts.length?`${sts.join(' and ')} ${sts.length>1?'are':'is'} highlighted.`:''}`,
+   `<div class="legend"><span><i class="sq" style="background:var(--u1)"></i>Fuel taxes and tolls</span><span><i class="sq" style="background:var(--u2)"></i>Vehicle and driver fees</span><span><i class="sq" style="background:var(--ink);width:3px"></i>2000</span></div>
+    <div class="chart" id="db-uf"></div><div data-after="dbuf"></div>`,
+   'FHWA Highway Statistics 2000 and 2024 · Calculations by Farm&amp;City')}
+  ${mlink('roads')}`;
+  return {title:WT('roads-headline'),kpis:kp,main};
+}
+AFTER.dbuf=()=>{const d=M(),U=APP.data.uf,hs=new Set(d.states),US=U['United States (50 states)'];
+  const rows=Object.entries(U).filter(([s])=>!s.startsWith('United')).map(([s,o])=>{const v=UFV(o);return {label:s,seg:[v.fuel,v.fees],tot:v.now,old:v.then,hl:hs.has(s)};}).sort((x,y)=>y.tot-x.tot);
+  const el=$('#db-uf'),W=chartW(el),narrow=W<560,L=narrow?96:150,R=narrow?70:96,top=46,rh=18,Hh=top+rows.length*rh+10;
+  const max=Math.max(...rows.map(r=>Math.max(r.tot,r.old)))*1.02;const X=v=>L+v/max*(W-L-R-6);const c24=W-(narrow?36:50),c00=W;const cols=['--u1','--u2'];const fs=narrow?8.5:10;let s=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Road spending covered by user fees, by state, 2024">`;const step=narrow?50:25;
+  for(let v=0;v<=max;v+=step){const x=X(v);s+=`<line x1="${x}" x2="${x}" y1="${top-6}" y2="${Hh}" stroke="${css(v===100?'--grid':'--line')}" stroke-width="${v===100?2:1}"/><text x="${x}" y="${top-12}" text-anchor="middle">${v}%</text>`;}
+  const xu=X(US.c2[1]);s+=`<line x1="${xu}" x2="${xu}" y1="${top-26}" y2="${Hh}" stroke="${css('--muted')}" stroke-dasharray="4 3" stroke-width="1.5"/>`;
+  rows.forEach((r,i)=>{const y=top+i*rh+rh/2,h=rh-5;if(r.hl)s+=`<rect x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="${css('--band')}"/>`;
+    s+=`<text x="${L-8}" y="${y+4}" text-anchor="end" class="${r.hl?'hlab':''}">${r.label}</text>`;let acc=0;
+    r.seg.forEach((v,j)=>{const xa=X(acc),xb=X(acc+Math.max(0,v));s+=`<rect x="${xa}" y="${y-h/2}" width="${Math.max(0,xb-xa-1)}" height="${h}" fill="${css(cols[j])}"/>`;const txt=Math.round(v)+'';if(xb-xa>txt.length*fs*0.62+6)s+=`<text x="${(xa+xb)/2}" y="${y+fs*0.36}" text-anchor="middle" style="font-size:${fs}px;font-weight:800;fill:#fff">${txt}</text>`;acc+=Math.max(0,v);});
+    const xo=X(r.old);s+=`<line x1="${xo}" x2="${xo}" y1="${y-h/2-2}" y2="${y+h/2+2}" stroke="${css('--ink')}" stroke-width="2.5"/>`;
+    s+=`<text x="${c24}" y="${y+4}" text-anchor="end" style="font-size:11px;font-weight:800;fill:${css('--ink')}">${Math.round(r.tot)}%</text><text x="${c00}" y="${y+4}" text-anchor="end" style="font-size:11px;font-weight:600">${Math.round(r.old)}%</text>`;});
+  s+=`<text x="${c24}" y="${top-12}" text-anchor="end" style="font-size:11px;font-weight:800;fill:${css('--ink')}">2024</text><text x="${c00}" y="${top-12}" text-anchor="end" style="font-size:11px">2000</text><text x="${xu+5}" y="${top-30}" style="font-size:11px;font-weight:800;fill:${css('--ink')}">All 50 states: ${Math.round(US.c2[1])}%</text>`;
+  el.innerHTML=s+'</svg>';};
+
+/* ---------- PLACES TO INTERVENE ---------- */
+const SEATK=[['city','Cities and towns','--d4'],['county','Counties','--d2'],['state','State','--l-orange'],['transit','Transit and other agencies','--good'],['other','Other seats','--grid']];
+function seatKind(m){const t=(m.member_title_and_jurisdiction||'');
+  if(/\b(DOT|Department of Transportation|Board of Transportation|Transportation Commission|State |Governor|Secretary|Legislat|Senator|Representative|Delegate|Highway (?:Administration|Department|Division)|Turnpike|FHWA|FTA|Federal)\b/i.test(t))return 'state';
+  if(/\b(Transit|Transportation Authority|Metro(?:politan)? (?:Transit|Council)|RTA|RTD|Port|Airport|Aviation|Toll|Mobility Authority|Rail|Bus|Trustees|Tribe|Tribal|Nation|University|School)\b/i.test(t))return 'transit';
+  if(/\b(County|Parish|Borough of|Commissioners Court|Judge|Supervisor|Freeholder|Board of Commissioners)\b/i.test(t)&&!/\bCity (?:and|&) County\b/i.test(t))return 'county';
+  if(/\b(City|Town|Township|Village|Mayor|Council|Alder|Selectman|Select Board|Borough|Municipal)/i.test(t))return 'city';
+  return 'other';}
+/* meeting dates: only sentences whose every date is still ahead are shown */
+const MDATE=/((?:Mon|Tue|Tues|Wed|Thu|Thur|Thurs|Fri|Sat|Sun)[a-z]*\.?,? )?((Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})(?!\d)(?:, (20\d\d))?)(, \d{1,2}(?::\d\d)? ?[ap]\.?m\.?)?/g;
+const MNUM={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+function upcoming(t){const now=new Date();now.setHours(0,0,0,0);const keep=[];let first=null;
+  const S=String(t||'').replace(/\((?:not yet )?(?:posted|checked)[^)]*\)/gi,'').replace(/\s+([.,;])/g,'$1').split(/(?<=[^.\s]{3}[.)]|[ap]\.?m\.|20\d\d\.)\s+(?=[A-Z])/);
+  for(const x of S){if(/\b(as of|no longer|was posted|been posted|canceled|cancelled)\b/i.test(x))continue;const D=[...x.matchAll(MDATE)].map(m=>{const mo=MNUM[m[3]];return {txt:m[0],on:new Date(m[5]?+m[5]:(mo>=9?2026:2027),mo,+m[4])};});
+    if(!D.length||D.some(q=>q.on<now))continue;keep.push(x.trim());for(const q of D)if(!first||q.on<first.on)first={...q,x};}
+  return {text:keep.join(' '),date:first?first.txt:'',kind:first?(/expected|usual|likely|typically|probabl/i.test(first.x)?'Expected, from the MPO’s usual schedule':'Posted by the MPO'):''};}
+function meetsKpi(c,t){c=String(c).split(/[.(]/)[0].trim();const i=c.search(/[,;]/);const head=i>0?c.slice(0,i):c,rest=i>0?c.slice(i+1).trim():'';const tm=String(t).split(/[(.;]/)[0].trim();return [esc(head||'Ask the MPO'),esc([rest,tm].filter(Boolean).join(' · '))];}
+const pdfA=u=>` (<a href="${esc(u)}" target="_blank" rel="noopener">pdf</a>)`;
+function tipWhy(s){const w=W('intervene-tip'),k='Transportation Improvement Program',i=w.indexOf(k);return s.tip_pdf&&i>=0?w.slice(0,i+k.length)+pdfA(s.tip_pdf)+w.slice(i+k.length):w;}
+function planPage(s){if(!s.page)return '';const lab=s.page_kind==='next'?'Follow the next plan as it is written':'The plan’s web page';const d=s.page.replace(/^https?:\/\//,'').replace(/\/$/,'');return `</p><p class="note">${lab}: <a href="${esc(s.page)}" target="_blank" rel="noopener">${esc(d.length>60?d.slice(0,57)+'…':d)}</a>`;}
+function planTxt(s){const v=s.current_long_range_plan||'';if(!v)return '';if(!s.plan_pdf)return linkify(v);
+ let a=s.plan_after,j=a?v.indexOf(a):-1;
+ if(j<0){const m=v.search(/,| is | has | went | was | \(|\. /);j=0;a=m>0?v.slice(0,m):v.split('.')[0];}
+ const e=j+a.length;return linkify(v.slice(0,e))+pdfA(s.plan_pdf)+linkify(v.slice(e));}
+async function pageIntervene(){
+  const d=M(),mp=await loadMpo(d.slug),s=mp.summary||{},p=d.mpo||{},mem=(mp.members||[]).length>3?mp.members:[];
+  const voting=mem.filter(m=>/^voting/i.test(m.voting_status||'')).length;
+  const kinds={};mem.forEach(m=>{const k=seatKind(m);m._k=k;kinds[k]=(kinds[k]||0)+1;});
+  const weighted=mem.some(m=>{const w=String(m.votes_or_weight||'').trim();return w&&!/^(1|1\.0|one)$/i.test(w)&&/\d/.test(w);});
+  const order=SEATK.map(k=>k[0]);const seats=mem.slice().sort((a,b)=>order.indexOf(a._k)-order.indexOf(b._k));
+  const kpis=[['Seats on the board',p.members>3?fmt(p.members):mem.length?fmt(mem.length):NA,voting?`${voting} voting`:''],[esc(s.mpo_acronym||p.acronym||'MPO'),esc(s.policy_board_name||p.board||'Policy board'),esc(s.mpo_name||p.name||''),'text'],['Meets',...meetsKpi(s.meeting_cadence||p.cadence||'',s.meeting_time||''),'text']];
+  const para=(v,link)=>v?`<p>${link?linkify(v):esc(v)}</p>`:'';
+  const up=upcoming(s.next_meetings_2026),usual=[s.meeting_cadence||p.cadence,s.meeting_time,s.meeting_location].filter(Boolean).map(esc).join(' · ');
+  const main=`
+  ${panel(W('intervene-parts-title'),W('intervene-parts-line'),
+   `<div class="parts">${WL('intervene-parts').map(([a,b],i)=>[a,b,i===3]).map(([a,b,h])=>`<div class="part${h?' here':''}"><b>${h?esc(s.mpo_acronym||p.acronym||'The MPO')+', the metropolitan planning organization':a}</b>${b}</div>`).join('')}</div>`,
+   'Farm&amp;City')}
+  ${panel(esc(s.mpo_name||p.name||'The region’s metropolitan planning organization'),`${W('intervene-mpo-line')} ${s.mpo_website?`This one is at <a href="${esc(s.mpo_website)}" target="_blank" rel="noopener">${esc(s.mpo_website.replace(/^https?:\/\//,'').replace(/\/$/,''))}</a>.`:''}`,
+   `<div class="grid2 even"><div class="sub"><h3>Who sits on it</h3>
+      ${mem.length?`<p class="note">${esc(s.policy_board_name||'The board')}: ${mem.length} seats${voting?`, ${voting} voting`:''}. One square is one seat; faded squares do not vote.</p>
+      <div class="seatmap">${seats.map(m=>`<i class="${/^voting/i.test(m.voting_status||'')?'':'nv'}" style="background:var(${(SEATK.find(k=>k[0]===m._k)||SEATK[4])[2]})" title="${esc(m.member_title_and_jurisdiction||'')}"></i>`).join('')}</div>
+      <div class="legend">${SEATK.filter(k=>kinds[k[0]]).map(k=>`<span><i class="sq" style="background:var(${k[2]})"></i>${k[1]}: ${kinds[k[0]]}</span>`).join('')}</div>`
+      :`<p class="note">The MPO’s own site lists the current members.</p>`}
+      ${s.board_size?`<p class="pad" style="margin-top:12px">${esc(s.board_size)}</p>`:''}</div>
+    <div class="sub"><h3>How the votes work</h3>${para(s.voting_structure)||'<p class="note">Ask the MPO office how votes are counted.</p>'}
+      ${weighted?'<p><b>Votes are weighted on this board.</b> The seat list below shows each seat’s weight.</p>':''}
+      ${(mp.notes||[]).length?`<h3 class="pad">Worth knowing</h3><ul class="notes">${mp.notes.map(n=>`<li><b>${esc(n.theme)}.</b> ${esc(n.note)}</li>`).join('')}</ul>`:''}</div></div>
+    ${mem.length?`<details class="pad"><summary>Every seat: who holds it, by office and place</summary><div class="scroll"><table class="roster"><tr><th>Seat</th><th>Votes</th><th>Weight</th><th>Role</th></tr>
+     ${seats.map(m=>`<tr><td>${esc(m.member_title_and_jurisdiction||'')}</td><td><span class="pill ${/^voting/i.test(m.voting_status||'')?'v':''}">${esc(m.voting_status||'')}</span></td><td>${esc(m.votes_or_weight||'')}</td><td>${esc(m.officer_role||'')}</td></tr>`).join('')}</table></div></details>`:''}
+    <div class="howto">
+     <div class="sub"><h3>When it meets</h3><p>${usual||'Ask the MPO office for the schedule.'}</p>${up.date?`<p class="note" style="margin-top:12px">Next date</p><div class="bigdate">${esc(up.date)}</div><p class="note">${up.kind}</p>${up.text.length>up.date.length+30?para(up.text,true):''}`:''}${s.remote_viewing?`<p class="note">Watch from home: ${linkify(s.remote_viewing)}</p>`:''}</div>
+     <div class="sub"><h3>How to comment</h3>${para(s.public_comment_how,true)||'<p class="note">Ask the MPO office how to comment.</p>'}${s.public_comment_url?`<p class="note">${linkify(s.public_comment_url)}</p>`:''}</div>
+     <div class="sub"><h3>How to get on a committee</h3>${para(s.advisory_committees_public_can_join,true)||'<p class="note">Ask the MPO office whether any committee takes residents.</p>'}</div>
+    </div>`,
+   strip('From the MPO’s own pages, agendas and minutes','Confirm dates on the MPO’s calendar'))}
+  ${panel(W('intervene-housing-title'),W('intervene-housing-line'),
+   `<div class="sub pad"><h3>What this MPO is deciding</h3><dl class="dl">${[['The long-range plan',planTxt(s)+planPage(s),W('intervene-plan')],['The TIP: the short-range plan',linkify(s.tip_cycle||''),tipWhy(s)],['Calls for projects',linkify(s.project_selection_or_call_for_projects||''),W('intervene-call')]].filter(r=>r[1]).map(([k,v,w])=>`<dt>${k}</dt><dd>${w?`<p class="why">${w}</p>`:''}<p>${v}</p></dd>`).join('')}</dl>
+     ${[s.general_contact_email,s.general_contact_phone].filter(Boolean).length?`<p class="note" style="margin-top:12px">MPO office: ${esc([s.general_contact_email,s.general_contact_phone].filter(Boolean).join(' · '))}</p>`:''}</div>`,
+   'MPO plans, agendas and minutes')}
+  ${mlink('intervene')}`;
+  return {title:WT('intervene-headline'),kpis,main};
+}
+
+/* ---------- METHODS: one section for each page, in page order ---------- */
+async function pageMethods(){
+  const WB=k=>W(k).replace(/<ol>/g,'<ol class="notes">').replace(/<a href="http/g,'<a target="_blank" rel="noopener" href="http');
+  const main=panel(W('methods-how-title'),W('methods-how-line'),
+  `<div class="prose">
+   <h3 id="m-map">US map</h3>
+   ${WB('methods-map')}
+   <h3 id="m-crashes">${W('menu-crashes')}</h3>
+   ${WB('methods-crashes')}
+   <h3 id="m-neighborhoods">${W('menu-neighborhoods')}</h3>
+   ${WB('methods-neighborhoods')}
+   <h3 id="m-cities">${W('menu-cities')}</h3>
+   ${WB('methods-cities')}
+   <h3 id="m-roads">${W('menu-roads')}</h3>
+   ${WB('methods-roads')}
+   <h3 id="m-walking">${W('menu-walking')}</h3>
+   ${WB('methods-walking')}
+   <h3 id="m-access">${W('menu-access')}</h3>
+   ${WB('methods-access')}
+   <h3 id="m-intervene">${W('intervene-headline')}</h3>
+   ${WB('methods-intervene')}
+   <h3 id="m-sources">Sources</h3>
+   ${WB('methods-sources')}
+   <p style="margin-top:26px">${W('methods-credit')}</p>
+  </div>`,null);
+  return {title:WT('methods-headline'),kpis:[],main};
+}
+
+
+boot().catch(e=>{$('#page').innerHTML=`<p class="loading">The board's data files did not load (${esc(e.message)}). Reload the page to try again.</p>`;$('#sentence').textContent='';});
+
+</script>
+</body></html>
